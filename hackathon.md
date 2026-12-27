@@ -36,17 +36,18 @@ What is in the repo today:
 
 | Commit | What landed |
 | --- | --- |
-| `9143bdb` | Scaffold Teach Once: Convex schema, demo seed, partner action stubs, app shell |
-| `88e7cfb` | Add recovery helpers and tests (`src/lib/recovery.ts`, `src/lib/recovery.test.ts`) |
-| `961da04` | Add shared `PhoneFrame` component and ignore secret env files |
-| `88237d2` | Add GitHub Pages deployment workflow and relative base |
-| `08216be` | Commit generated Convex client types so CI builds |
-| `95cc954` | Build Teach Once: capture studio, Telugu parent guide with UI drift recovery, live dashboard, real partner integrations (5 Capy subagents in parallel) |
-| `8f51a7b` | Fix custom capture taps on the iPhone simulator and generic Android screens |
-| `24057d8` | Turn the iPhone simulator into a real interactive phone: App Store, ChatGPT, Google sign-in, Settings, Photos, WhatsApp, PhonePe |
-| `146e7e3` | Make the simulator's ChatGPT real: live LLM chat replies and real AI image generation stored in Convex |
-| `c72dc37` | Add the ChatGPT demo: Play Store and ChatGPT screens on Amma's Galaxy S24, seeded 10-step guide with live drift recovery, and a second hero demo |
-| `97c32ac` | Refresh the 70-second demo video with the PhonePe demo, the ChatGPT demo and the live feed |
+| `01751cb` | Scaffold Teach Once: Convex schema, demo seed, partner action stubs, app shell |
+| `341849a` | Add recovery helpers and tests (`src/lib/recovery.ts`, `src/lib/recovery.test.ts`) |
+| `e094260` | Add shared `PhoneFrame` component and ignore secret env files |
+| `da4c038` | Add GitHub Pages deployment workflow and relative base |
+| `631d8a9` | Commit generated Convex client types so CI builds |
+| `b5397fc` | Build Teach Once: capture studio, Telugu parent guide with UI drift recovery, live dashboard, real partner integrations (5 Capy subagents in parallel) |
+| `7e5e5c5` | Fix custom capture taps on the iPhone simulator and generic Android screens |
+| `fa74704` | Turn the iPhone simulator into a real interactive phone: App Store, ChatGPT, Google sign-in, Settings, Photos, WhatsApp, PhonePe |
+| `3c88126` | Make the simulator's ChatGPT real: live LLM chat replies and real AI image generation stored in Convex |
+| `31bb939` | Add the ChatGPT demo: Play Store and ChatGPT screens on Amma's Galaxy S24, seeded 10-step guide with live drift recovery, and a second hero demo |
+| `086f845` | Refresh the 70-second demo video with the PhonePe demo, the ChatGPT demo and the live feed |
+| `6c777d7` | Clean the repo for public release: drop internal status notes and Capy metadata, tidy docs |
 
 ### Session log
 
