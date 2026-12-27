@@ -12,7 +12,8 @@ export type AndroidScreen =
   | "whatsapp_chat"
   | "phonepe"
   | "phonepe_send"
-  | "phonepe_confirm";
+  | "phonepe_confirm"
+  | "generic";
 
 export const ANDROID_SCREEN_ORDER: AndroidScreen[] = [
   "home",
@@ -29,6 +30,7 @@ export const ANDROID_SCREEN_ORDER: AndroidScreen[] = [
   "phonepe",
   "phonepe_send",
   "phonepe_confirm",
+  "generic",
 ];
 
 /**
@@ -97,6 +99,17 @@ export const ANDROID_SCREEN_LABELS: Record<AndroidScreen, string[]> = {
   phonepe: ["Send money", "Mobile recharge", "Electricity bill", "UPI ID"],
   phonepe_send: ["Ravi Kumar (Milkman)", "Suresh", "Lakshmi", "Aarav"],
   phonepe_confirm: ["Pay ₹500", "Change"],
+  generic: [
+    "Search",
+    "Get",
+    "Install",
+    "Open",
+    "Sign in with Google",
+    "Continue",
+    "Allow",
+    "Turn on",
+    "Done",
+  ],
 };
 
 const SCREEN_ALIASES: Record<string, AndroidScreen> = {
@@ -115,6 +128,11 @@ const SCREEN_ALIASES: Record<string, AndroidScreen> = {
   phonepe: "phonepe",
   phonepe_send: "phonepe_send",
   phonepe_confirm: "phonepe_confirm",
+  app: "generic",
+  generic: "generic",
+  app_store: "generic",
+  play_store: "generic",
+  custom: "generic",
 };
 
 export function normalizeLabel(label: string): string {

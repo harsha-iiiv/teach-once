@@ -84,6 +84,8 @@ export const extractProcedure = action({
         note: v.optional(v.string()),
       }),
     ),
+    targetDevice: v.optional(v.string()),
+    language: v.optional(v.string()),
   },
   handler: async (_ctx, args) => {
     const deterministic = buildDeterministicProcedure(args);
@@ -116,6 +118,8 @@ export const extractProcedure = action({
         instructions: `You turn a child's screen recording narration into a clean, parent-friendly phone procedure.
 Return a short title, a one-sentence description, and ordered steps.
 Each step needs a short title ("Tap General"), an intent sentence, the exact targetLabel the parent should tap, a targetDescription, the screen name, an English voice line, a Telugu voice line written in Roman script (for example "General meeda tap cheyandi."), fallbackLabels for UI drift (for example "System update" for "Software Update"), and a status of "verified" when the step came from capturedSteps or "pending" otherwise.
+The child recorded on an iPhone; the parent uses ${args.targetDevice ?? "a Galaxy S24 · Android 15"} and speaks ${args.language ?? "Telugu"}. Use the label that exists on the parent's phone: when the iPhone label differs (for example App Store on iPhone is Play Store on Android), use the parent's label as targetLabel and keep the iPhone label in fallbackLabels.
+For steps inside an app or a custom task, use screen "app" and pick targetLabel from the actions the parent will see: Search, Get, Install, Open, Sign in with Google, Continue, Allow, Turn on, Done — or a short action label from the transcript.
 Keep voice lines short and gentle. Never invent steps that are not supported by the transcript or capturedSteps.`,
         model: config.model,
       });
@@ -124,6 +128,8 @@ Keep voice lines short and gentle. Never invent steps that are not supported by 
         description: args.description,
         transcript: args.transcript,
         capturedSteps: args.capturedSteps,
+        targetDevice: args.targetDevice,
+        language: args.language,
       });
       const response = await agent.generate(
         `Build the procedure from this capture:\n${prompt}`,

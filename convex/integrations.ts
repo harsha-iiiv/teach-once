@@ -408,35 +408,6 @@ export const buildProcedure = action({
     const description =
       args.description.trim() || `Step-by-step guide for ${title}.`;
 
-    let extracted: {
-      title: string;
-      description: string;
-      steps: ProcedureStep[];
-      provider: string;
-    };
-    try {
-      extracted = await ctx.runAction(api.agents.extractProcedure, {
-        title,
-        description,
-        transcript,
-        capturedSteps: args.capturedSteps,
-      });
-    } catch {
-      const fallback = buildDeterministicProcedure({
-        title,
-        description,
-        transcript,
-        capturedSteps: args.capturedSteps,
-      });
-      extracted = {
-        title: fallback.title,
-        description: fallback.description,
-        steps: fallback.steps,
-        provider: "deterministic",
-      };
-    }
-    let steps = extracted.steps;
-
     let members: Array<{
       _id: Id<"members">;
       role: "kid" | "parent";
@@ -453,6 +424,41 @@ export const buildProcedure = action({
     }
     const kid = members.find((member) => member.role === "kid");
     const parent = members.find((member) => member.role === "parent");
+    const targetDeviceLabel = parent
+      ? `${parent.device} · ${parent.os.split(" · ")[0]}`
+      : "Galaxy S24 · Android 15";
+    const languageLabel = parent?.language ?? "Telugu";
+
+    let extracted: {
+      title: string;
+      description: string;
+      steps: ProcedureStep[];
+      provider: string;
+    };
+    try {
+      extracted = await ctx.runAction(api.agents.extractProcedure, {
+        title,
+        description,
+        transcript,
+        capturedSteps: args.capturedSteps,
+        targetDevice: targetDeviceLabel,
+        language: languageLabel,
+      });
+    } catch {
+      const fallback = buildDeterministicProcedure({
+        title,
+        description,
+        transcript,
+        capturedSteps: args.capturedSteps,
+      });
+      extracted = {
+        title: fallback.title,
+        description: fallback.description,
+        steps: fallback.steps,
+        provider: "deterministic",
+      };
+    }
+    let steps = extracted.steps;
 
     let memoriesUsed: string[] = [];
     if (parent) {
@@ -477,10 +483,8 @@ export const buildProcedure = action({
     const sourceDevice = kid
       ? `${kid.device} · ${kid.os}`
       : "iPhone 15 Pro · iOS 18.2";
-    const targetDevice = parent
-      ? `${parent.device} · ${parent.os.split(" · ")[0]}`
-      : "Galaxy S24 · Android 15";
-    const language = parent?.language ?? "Telugu";
+    const targetDevice = targetDeviceLabel;
+    const language = languageLabel;
 
     const procedureId: Id<"procedures"> = await ctx.runMutation(
       api.procedures.create,

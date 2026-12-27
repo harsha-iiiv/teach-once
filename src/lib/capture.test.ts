@@ -41,12 +41,38 @@ describe("demo script", () => {
 
   it("matches labels case-insensitively and ignores unknown taps", () => {
     expect(nextScreenFor("home", "settings")).toBe("settings");
-    expect(nextScreenFor("home", "Photos")).toBeNull();
+    expect(nextScreenFor("home", "Photos")).toBe("app");
+    expect(nextScreenFor("home", "Not an app")).toBeNull();
     expect(nextScreenFor("settings", "General")).toBe("general");
     expect(nextScreenFor("general", "Software Update")).toBe("software_update");
     expect(nextScreenFor("software_update", "Download and Install")).toBe(
       "downloading",
     );
+  });
+
+  it("captures custom taps on any app, setting, and app action", () => {
+    expect(nextScreenFor("home", "App Store")).toBe("app");
+    expect(capturedStepFor("home", "App Store")).toEqual({
+      label: "App Store",
+      screen: "home",
+      note: "Tap App Store on the Home Screen",
+    });
+    expect(nextScreenFor("settings", "Wi-Fi")).toBe("app");
+    expect(capturedStepFor("settings", "Wi-Fi")).toEqual({
+      label: "Wi-Fi",
+      screen: "settings",
+      note: "Tap Wi-Fi in Settings",
+    });
+    expect(nextScreenFor("app", "Search")).toBe("app");
+    expect(nextScreenFor("app", "Sign in with Google")).toBe("app");
+    expect(capturedStepFor("app", "Sign in with Google")).toEqual({
+      label: "Sign in with Google",
+      screen: "app",
+      note: "Tap Sign in with Google",
+    });
+    expect(nextScreenFor("app", "Done")).toBe("home");
+    expect(nextScreenFor("app", "Back")).toBe("home");
+    expect(capturedStepFor("app", "Back")).toBeNull();
   });
 
   it("builds a captured step with a note", () => {

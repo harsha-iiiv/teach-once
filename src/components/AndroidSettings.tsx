@@ -53,6 +53,7 @@ export type AndroidSettingsProps = {
   drift?: boolean;
   disabled?: boolean;
   completed?: boolean;
+  appName?: string;
 };
 
 type ScreenProps = {
@@ -61,6 +62,7 @@ type ScreenProps = {
   disabled?: boolean;
   drift?: boolean;
   completed?: boolean;
+  appName?: string;
 };
 
 type TapTargetProps = {
@@ -1428,6 +1430,97 @@ function PhonePeConfirmScreen({
   );
 }
 
+const GENERIC_ACTIONS = [
+  "Search",
+  "Get",
+  "Install",
+  "Open",
+  "Sign in with Google",
+  "Continue",
+  "Allow",
+  "Turn on",
+  "Done",
+];
+
+function GenericAppScreen({
+  onTap,
+  highlight,
+  disabled,
+  completed,
+  appName = "App",
+}: ScreenProps) {
+  const extra =
+    highlight && !GENERIC_ACTIONS.some((action) => labelsMatch(action, highlight))
+      ? highlight
+      : null;
+  return (
+    <div className="flex h-full flex-col bg-[#f4f4f6]">
+      <div className="flex items-center gap-1.5 bg-white px-3 pb-2 pt-2.5">
+        <ChevronLeft className="h-5 w-5 text-[#1c1b1f]" aria-hidden="true" />
+        <h1 className="truncate text-[16px] font-bold tracking-tight text-[#1c1b1f]">
+          {appName}
+        </h1>
+      </div>
+      <div className="px-3 pb-2">
+        <div className="flex items-center gap-2 rounded-full bg-white px-3 py-2 text-[10.5px] text-[#7a7a80] shadow-sm">
+          <Search className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Search</span>
+        </div>
+      </div>
+      <div className="flex-1 overflow-hidden px-3">
+        <div className="rounded-2xl bg-white shadow-sm">
+          {GENERIC_ACTIONS.map((action, index) => (
+            <TapTarget
+              key={action}
+              label={action}
+              onTap={onTap}
+              highlight={highlight}
+              disabled={disabled}
+              className={`flex w-full items-center gap-2.5 px-3 py-2.5 ${
+                index === 0 ? "rounded-t-2xl" : ""
+              } ${index === GENERIC_ACTIONS.length - 1 ? "rounded-b-2xl" : ""} ${
+                index === GENERIC_ACTIONS.length - 1
+                  ? ""
+                  : "border-b border-[#ececf0]"
+              }`}
+            >
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#eef2ff] text-[#2563eb]">
+                {action === "Done" ? (
+                  <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                ) : (
+                  <ChevronRight className="h-3.5 w-3.5" />
+                )}
+              </span>
+              <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium text-[#1c1b1f]">
+                {action}
+              </span>
+              {completed && action === "Done" && (
+                <span className="rounded-full bg-teal-soft px-1.5 py-0.5 text-[8.5px] font-bold uppercase tracking-wide text-teal">
+                  Done
+                </span>
+              )}
+            </TapTarget>
+          ))}
+        </div>
+        {extra && (
+          <TapTarget
+            label={extra}
+            onTap={onTap}
+            highlight={highlight}
+            disabled={disabled}
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#2563eb] px-4 py-3 text-[12.5px] font-semibold text-white shadow-sm"
+          >
+            {extra}
+          </TapTarget>
+        )}
+        <p className="mt-2.5 text-center text-[9px] leading-relaxed text-[#8a8a90]">
+          Custom task screen — tap the glowing action.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export default function AndroidSettings({
   screen,
   onTap,
@@ -1435,6 +1528,7 @@ export default function AndroidSettings({
   drift = false,
   disabled = false,
   completed = false,
+  appName = "App",
 }: AndroidSettingsProps) {
   const ctx: ScreenProps = {
     onTap,
@@ -1442,6 +1536,7 @@ export default function AndroidSettings({
     disabled,
     drift,
     completed,
+    appName,
   };
 
   return (
@@ -1463,6 +1558,7 @@ export default function AndroidSettings({
       {screen === "phonepe" && <PhonePeScreen {...ctx} />}
       {screen === "phonepe_send" && <PhonePeSendScreen {...ctx} />}
       {screen === "phonepe_confirm" && <PhonePeConfirmScreen {...ctx} />}
+      {screen === "generic" && <GenericAppScreen {...ctx} />}
     </div>
   );
 }

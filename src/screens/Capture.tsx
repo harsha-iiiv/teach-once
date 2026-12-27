@@ -33,7 +33,6 @@ import type { Id } from "../../convex/_generated/dataModel";
 import IPhoneSettings from "../components/IPhoneSettings";
 import PhoneFrame from "../components/PhoneFrame";
 import {
-  DEMO_SCRIPT,
   DEMO_STEPS,
   DEMO_TITLE,
   DEMO_TRANSCRIPT,
@@ -94,6 +93,7 @@ export default function Capture({ onDone, onCancel }: Props) {
 
   const [phase, setPhase] = useState<Phase>("idle");
   const [screen, setScreen] = useState<IPhoneScreen>("home");
+  const [appName, setAppName] = useState("App");
   const [steps, setSteps] = useState<CapturedStep[]>([]);
   const [elapsed, setElapsed] = useState(0);
   const [nudge, setNudge] = useState<string | null>(null);
@@ -226,6 +226,7 @@ export default function Capture({ onDone, onCancel }: Props) {
     if (busy) return;
     setSteps([]);
     setScreen("home");
+    setAppName("App");
     setElapsed(0);
     setNudge(null);
     setPhase("recording");
@@ -240,6 +241,7 @@ export default function Capture({ onDone, onCancel }: Props) {
     if (busy) return;
     setSteps(DEMO_STEPS.map((step) => ({ ...step })));
     setScreen("downloading");
+    setAppName("App");
     setPhase("complete");
     setElapsed(12);
     setNudge(null);
@@ -249,10 +251,12 @@ export default function Capture({ onDone, onCancel }: Props) {
     if (busy) return;
     const next = nextScreenFor(screen, label);
     if (!next) return;
+    if (next === "app" && (screen === "home" || screen === "settings")) {
+      setAppName(label);
+    }
     if (phase === "recording") {
       const step = capturedStepFor(screen, label);
-      if (!step) return;
-      setSteps((prev) => [...prev, step]);
+      if (step) setSteps((prev) => [...prev, step]);
       setScreen(next);
       setNudge(null);
       if (next === "downloading") setPhase("complete");
@@ -341,6 +345,7 @@ export default function Capture({ onDone, onCancel }: Props) {
     if (listening) stopListening();
     setPhase("idle");
     setScreen("home");
+    setAppName("App");
     setSteps([]);
     setElapsed(0);
     setNudge(null);
@@ -417,11 +422,11 @@ export default function Capture({ onDone, onCancel }: Props) {
   const hint = nudge
     ? nudge
     : phase === "idle"
-      ? "Press Start recording, then tap Settings → General → Software Update → Download and Install."
+      ? "Press Start recording, then tap through any task on the phone — any app or setting works. Or try the demo: Settings → General → Software Update → Download and Install."
       : phase === "recording"
         ? nextStep
-          ? `Recording — tap “${nextStep.label}” on the phone.`
-          : "Recording — finish the steps on the phone."
+          ? `Recording — tap “${nextStep.label}” on the phone, or tap any other app or setting for a custom task.`
+          : "Recording — tap the actions on the phone to capture them."
         : steps.length > 0
           ? `Nice! ${steps.length} step${steps.length === 1 ? "" : "s"} captured. Add narration, then generate the guide.`
           : "Capture stopped. Record again or use the demo capture.";
@@ -503,6 +508,7 @@ export default function Capture({ onDone, onCancel }: Props) {
                 onTap={handleTap}
                 highlight={highlight}
                 disabled={busy}
+                appName={appName}
                 showStatusBar={false}
               />
             </PhoneFrame>
@@ -555,7 +561,7 @@ export default function Capture({ onDone, onCancel }: Props) {
                 <ListChecks className="h-4 w-4 text-teal" /> Captured steps
               </h2>
               <span className="rounded-full bg-cream px-2.5 py-0.5 text-xs tabular-nums text-muted">
-                {steps.length} / {DEMO_SCRIPT.length}
+                {steps.length} {steps.length === 1 ? "step" : "steps"}
               </span>
             </div>
             {steps.length === 0 ? (
@@ -861,7 +867,7 @@ export default function Capture({ onDone, onCancel }: Props) {
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-medium">Captured steps</span>
                 <span className="text-xs tabular-nums text-muted">
-                  {steps.length} of {DEMO_SCRIPT.length}
+                  {steps.length} captured
                 </span>
               </div>
               {steps.length === 0 ? (

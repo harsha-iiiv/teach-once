@@ -3,7 +3,8 @@ export type IPhoneScreen =
   | "settings"
   | "general"
   | "software_update"
-  | "downloading";
+  | "downloading"
+  | "app";
 
 export type CapturedStep = {
   label: string;
@@ -59,12 +60,62 @@ export const DEMO_STEPS: CapturedStep[] = DEMO_SCRIPT.map(
   ({ label, screen, note }) => ({ label, screen, note }),
 );
 
+export const HOME_APPS = [
+  "Photos",
+  "Clock",
+  "Calendar",
+  "Weather",
+  "Camera",
+  "Messages",
+  "Mail",
+  "Maps",
+  "Notes",
+  "App Store",
+  "Health",
+  "Wallet",
+  "Files",
+  "Music",
+  "Podcasts",
+  "TV",
+  "Fitness",
+  "Home",
+  "Books",
+];
+
+export const SETTINGS_ROWS = [
+  "Airplane Mode",
+  "Wi-Fi",
+  "Bluetooth",
+  "Notifications",
+  "Sounds & Haptics",
+  "Focus",
+  "Control Center",
+  "Display & Brightness",
+  "Accessibility",
+  "Privacy & Security",
+  "App Store",
+];
+
+export const APP_ACTIONS = [
+  "Search",
+  "Get",
+  "Install",
+  "Open",
+  "Sign in with Google",
+  "Continue",
+  "Allow",
+  "Done",
+];
+
+export const SETTINGS_ACTIONS = ["Turn on", "Continue", "Done"];
+
 export const SCREEN_LABELS: Record<IPhoneScreen, string> = {
   home: "Home Screen",
   settings: "Settings",
   general: "General",
   software_update: "Software Update",
   downloading: "Downloading update",
+  app: "App",
 };
 
 export function screenLabel(screen: string): string {
@@ -85,11 +136,32 @@ export function nextDemoStep(screen: IPhoneScreen): DemoStep | undefined {
   return DEMO_SCRIPT.find((step) => step.screen === screen);
 }
 
+function matchesLabel(list: string[], label: string): boolean {
+  const wanted = label.trim().toLowerCase();
+  return list.some((item) => item.toLowerCase() === wanted);
+}
+
 export function nextScreenFor(
   screen: IPhoneScreen,
   label: string,
 ): IPhoneScreen | null {
-  return findDemoStep(screen, label)?.nextScreen ?? null;
+  const demo = findDemoStep(screen, label);
+  if (demo) return demo.nextScreen;
+  const wanted = label.trim().toLowerCase();
+  if (screen === "home") {
+    return matchesLabel(HOME_APPS, label) ? "app" : null;
+  }
+  if (screen === "settings") {
+    return matchesLabel(SETTINGS_ROWS, label) ? "app" : null;
+  }
+  if (screen === "app") {
+    if (wanted === "back" || wanted === "done") return "home";
+    return matchesLabel(APP_ACTIONS, label) ||
+      matchesLabel(SETTINGS_ACTIONS, label)
+      ? "app"
+      : null;
+  }
+  return null;
 }
 
 export function capturedStepFor(
@@ -97,8 +169,22 @@ export function capturedStepFor(
   label: string,
 ): CapturedStep | null {
   const demo = findDemoStep(screen, label);
-  if (!demo) return null;
-  return { label: demo.label, screen: demo.screen, note: demo.note };
+  if (demo) return { label: demo.label, screen: demo.screen, note: demo.note };
+  const wanted = label.trim().toLowerCase();
+  if (wanted === "back") return null;
+  if (screen === "home" && matchesLabel(HOME_APPS, label)) {
+    return { label, screen, note: `Tap ${label} on the Home Screen` };
+  }
+  if (screen === "settings" && matchesLabel(SETTINGS_ROWS, label)) {
+    return { label, screen, note: `Tap ${label} in Settings` };
+  }
+  if (
+    screen === "app" &&
+    (matchesLabel(APP_ACTIONS, label) || matchesLabel(SETTINGS_ACTIONS, label))
+  ) {
+    return { label, screen, note: `Tap ${label}` };
+  }
+  return null;
 }
 
 export function isDemoCaptureComplete(steps: CapturedStep[]): boolean {

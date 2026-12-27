@@ -412,7 +412,10 @@ export default function ParentGuide({
   const steps = procedure?.steps ?? [];
   const step = phase === "guiding" ? steps[stepIndex] : undefined;
   const isUpdate = procedure ? isUpdateFlow(procedure) : false;
-  const visibleLabels = ANDROID_SCREEN_LABELS[phoneScreen];
+  const visibleLabels =
+    phoneScreen === "generic" && step
+      ? [...ANDROID_SCREEN_LABELS.generic, step.targetLabel]
+      : ANDROID_SCREEN_LABELS[phoneScreen];
   const resolved = step
     ? resolveTarget(step.targetLabel, visibleLabels, step.fallbackLabels)
     : null;
@@ -608,7 +611,10 @@ export default function ParentGuide({
     recoveringRef.current = recoveryKey;
     const key = recoveryKey;
     const expectedLabel = step.targetLabel;
-    const visible = ANDROID_SCREEN_LABELS[phoneScreen];
+    const visible =
+      phoneScreen === "generic"
+        ? [...ANDROID_SCREEN_LABELS.generic, step.targetLabel]
+        : ANDROID_SCREEN_LABELS[phoneScreen];
     const fallbackLabel = resolved.label;
     const stepIdx = stepIndex;
 
@@ -1568,6 +1574,7 @@ export default function ParentGuide({
               onTap={handleTap}
               highlight={highlightLabel}
               drift={driftActive}
+              appName={procedure.title}
               disabled={phase !== "guiding" || busy}
               completed={
                 !isUpdate && (phase === "completing" || phase === "celebrating")

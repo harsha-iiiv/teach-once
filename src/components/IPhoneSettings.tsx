@@ -36,13 +36,21 @@ import {
   Wifi,
 } from "lucide-react";
 import type { IPhoneScreen } from "../lib/capture";
-import { SCREEN_LABELS } from "../lib/capture";
+import {
+  APP_ACTIONS,
+  HOME_APPS,
+  SCREEN_LABELS,
+  SETTINGS_ACTIONS,
+  SETTINGS_ROWS,
+} from "../lib/capture";
 
 export type IPhoneSettingsProps = {
   screen: IPhoneScreen;
   onTap: (label: string) => void;
   highlight?: string;
   disabled?: boolean;
+  /** Title shown on the generic app screen for custom captures. */
+  appName?: string;
   /** PhoneFrame already draws the status bar; pass false when embedded there. */
   showStatusBar?: boolean;
 };
@@ -60,6 +68,7 @@ export default function IPhoneSettings({
   onTap,
   highlight,
   disabled = false,
+  appName = "App",
   showStatusBar = true,
 }: IPhoneSettingsProps) {
   const isHighlighted = (label: string) =>
@@ -106,6 +115,14 @@ export default function IPhoneSettings({
           />
         )}
         {screen === "downloading" && <DownloadingScreen />}
+        {screen === "app" && (
+          <AppScreen
+            onTap={onTap}
+            disabled={disabled}
+            isHighlighted={isHighlighted}
+            appName={appName}
+          />
+        )}
       </div>
     </div>
   );
@@ -151,6 +168,28 @@ function HomeScreen({ onTap, disabled, isHighlighted }: ScreenProps) {
     .toLocaleDateString("en-US", { month: "short" })
     .toUpperCase();
   const day = now.getDate();
+  const apps: Array<{ label: string; icon: ReactNode; badge?: string }> = [
+    { label: "Settings", icon: <SettingsGlyph />, badge: "1" },
+    { label: "Photos", icon: <PhotosGlyph /> },
+    { label: "Clock", icon: <ClockGlyph /> },
+    { label: "Calendar", icon: <CalendarGlyph month={month} day={day} /> },
+    { label: "Weather", icon: <WeatherGlyph /> },
+    { label: "Camera", icon: <CameraGlyph /> },
+    { label: "Messages", icon: <MessagesGlyph /> },
+    { label: "Mail", icon: <MailGlyph /> },
+    { label: "Maps", icon: <MapsGlyph /> },
+    { label: "Notes", icon: <NotesGlyph /> },
+    { label: "App Store", icon: <AppStoreGlyph /> },
+    { label: "Health", icon: <HealthGlyph /> },
+    { label: "Wallet", icon: <WalletGlyph /> },
+    { label: "Files", icon: <FilesGlyph /> },
+    { label: "Music", icon: <MusicGlyph /> },
+    { label: "Podcasts", icon: <PodcastsGlyph /> },
+    { label: "TV", icon: <TvGlyph /> },
+    { label: "Fitness", icon: <FitnessGlyph /> },
+    { label: "Home", icon: <HomeGlyph /> },
+    { label: "Books", icon: <BooksGlyph /> },
+  ];
 
   return (
     <div className="relative flex h-full flex-col overflow-hidden bg-[linear-gradient(180deg,#e0f2fe_0%,#bfdbfe_28%,#c7d2fe_58%,#fbcfe8_82%,#fde68a_100%)]">
@@ -173,36 +212,17 @@ function HomeScreen({ onTap, disabled, isHighlighted }: ScreenProps) {
 
       <div className="relative flex-1 overflow-y-auto px-4 pb-2 pt-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div className="grid grid-cols-4 gap-x-3 gap-y-3">
-          <AppIcon
-            label="Settings"
-            badge="1"
-            icon={<SettingsGlyph />}
-            highlighted={isHighlighted("Settings")}
-            onClick={() => onTap("Settings")}
-            disabled={disabled}
-          />
-          <AppIcon label="Photos" icon={<PhotosGlyph />} />
-          <AppIcon label="Clock" icon={<ClockGlyph />} />
-          <AppIcon
-            label="Calendar"
-            icon={<CalendarGlyph month={month} day={day} />}
-          />
-          <AppIcon label="Weather" icon={<WeatherGlyph />} />
-          <AppIcon label="Camera" icon={<CameraGlyph />} />
-          <AppIcon label="Messages" icon={<MessagesGlyph />} />
-          <AppIcon label="Mail" icon={<MailGlyph />} />
-          <AppIcon label="Maps" icon={<MapsGlyph />} />
-          <AppIcon label="Notes" icon={<NotesGlyph />} />
-          <AppIcon label="App Store" icon={<AppStoreGlyph />} />
-          <AppIcon label="Health" icon={<HealthGlyph />} />
-          <AppIcon label="Wallet" icon={<WalletGlyph />} />
-          <AppIcon label="Files" icon={<FilesGlyph />} />
-          <AppIcon label="Music" icon={<MusicGlyph />} />
-          <AppIcon label="Podcasts" icon={<PodcastsGlyph />} />
-          <AppIcon label="TV" icon={<TvGlyph />} />
-          <AppIcon label="Fitness" icon={<FitnessGlyph />} />
-          <AppIcon label="Home" icon={<HomeGlyph />} />
-          <AppIcon label="Books" icon={<BooksGlyph />} />
+          {apps.map((app) => (
+            <AppIcon
+              key={app.label}
+              label={app.label}
+              icon={app.icon}
+              badge={app.badge}
+              highlighted={isHighlighted(app.label)}
+              onClick={() => onTap(app.label)}
+              disabled={disabled}
+            />
+          ))}
         </div>
       </div>
 
@@ -358,6 +378,9 @@ function SettingsScreen({ onTap, disabled, isHighlighted }: ScreenProps) {
             }
             label="Airplane Mode"
             trailing={<Toggle on={false} />}
+            onClick={() => onTap("Airplane Mode")}
+            disabled={disabled}
+            highlighted={isHighlighted("Airplane Mode")}
           />
           <SettingsRow
             icon={
@@ -367,6 +390,9 @@ function SettingsScreen({ onTap, disabled, isHighlighted }: ScreenProps) {
             }
             label="Wi-Fi"
             value="ReddyHome"
+            onClick={() => onTap("Wi-Fi")}
+            disabled={disabled}
+            highlighted={isHighlighted("Wi-Fi")}
           />
           <SettingsRow
             icon={
@@ -376,6 +402,9 @@ function SettingsScreen({ onTap, disabled, isHighlighted }: ScreenProps) {
             }
             label="Bluetooth"
             value="On"
+            onClick={() => onTap("Bluetooth")}
+            disabled={disabled}
+            highlighted={isHighlighted("Bluetooth")}
           />
         </SettingsGroup>
 
@@ -387,6 +416,9 @@ function SettingsScreen({ onTap, disabled, isHighlighted }: ScreenProps) {
               </IconTile>
             }
             label="Notifications"
+            onClick={() => onTap("Notifications")}
+            disabled={disabled}
+            highlighted={isHighlighted("Notifications")}
           />
           <SettingsRow
             icon={
@@ -395,6 +427,9 @@ function SettingsScreen({ onTap, disabled, isHighlighted }: ScreenProps) {
               </IconTile>
             }
             label="Sounds & Haptics"
+            onClick={() => onTap("Sounds & Haptics")}
+            disabled={disabled}
+            highlighted={isHighlighted("Sounds & Haptics")}
           />
           <SettingsRow
             icon={
@@ -403,6 +438,9 @@ function SettingsScreen({ onTap, disabled, isHighlighted }: ScreenProps) {
               </IconTile>
             }
             label="Focus"
+            onClick={() => onTap("Focus")}
+            disabled={disabled}
+            highlighted={isHighlighted("Focus")}
           />
         </SettingsGroup>
 
@@ -429,6 +467,9 @@ function SettingsScreen({ onTap, disabled, isHighlighted }: ScreenProps) {
               </IconTile>
             }
             label="Control Center"
+            onClick={() => onTap("Control Center")}
+            disabled={disabled}
+            highlighted={isHighlighted("Control Center")}
           />
           <SettingsRow
             icon={
@@ -437,6 +478,9 @@ function SettingsScreen({ onTap, disabled, isHighlighted }: ScreenProps) {
               </IconTile>
             }
             label="Display & Brightness"
+            onClick={() => onTap("Display & Brightness")}
+            disabled={disabled}
+            highlighted={isHighlighted("Display & Brightness")}
           />
         </SettingsGroup>
 
@@ -448,6 +492,9 @@ function SettingsScreen({ onTap, disabled, isHighlighted }: ScreenProps) {
               </IconTile>
             }
             label="Accessibility"
+            onClick={() => onTap("Accessibility")}
+            disabled={disabled}
+            highlighted={isHighlighted("Accessibility")}
           />
           <SettingsRow
             icon={
@@ -456,6 +503,9 @@ function SettingsScreen({ onTap, disabled, isHighlighted }: ScreenProps) {
               </IconTile>
             }
             label="Privacy & Security"
+            onClick={() => onTap("Privacy & Security")}
+            disabled={disabled}
+            highlighted={isHighlighted("Privacy & Security")}
           />
           <SettingsRow
             icon={
@@ -464,8 +514,65 @@ function SettingsScreen({ onTap, disabled, isHighlighted }: ScreenProps) {
               </IconTile>
             }
             label="App Store"
+            onClick={() => onTap("App Store")}
+            disabled={disabled}
+            highlighted={isHighlighted("App Store")}
           />
         </SettingsGroup>
+      </div>
+    </div>
+  );
+}
+
+function AppScreen({
+  onTap,
+  disabled,
+  isHighlighted,
+  appName,
+}: ScreenProps & { appName: string }) {
+  const name = appName.trim().toLowerCase();
+  const isSettings =
+    !HOME_APPS.some((app) => app.toLowerCase() === name) &&
+    SETTINGS_ROWS.some((row) => row.toLowerCase() === name);
+  const actions = isSettings ? SETTINGS_ACTIONS : APP_ACTIONS;
+  return (
+    <div className="flex h-full flex-col bg-[#F2F2F7]">
+      <div className="flex items-center gap-1 px-2 pb-2 pt-3">
+        <button
+          type="button"
+          onClick={() => onTap("Back")}
+          disabled={disabled}
+          aria-label="Back"
+          className="grid h-8 w-8 place-items-center rounded-full text-[#007AFF] transition active:bg-black/[0.05] disabled:opacity-50"
+        >
+          <ChevronLeft className="h-5 w-5" strokeWidth={2.4} aria-hidden="true" />
+        </button>
+        <span className="truncate text-[15px] font-semibold text-black">
+          {appName}
+        </span>
+      </div>
+      <div className="px-3 pb-2">
+        <div className="flex items-center gap-2 rounded-[10px] bg-black/[0.06] px-2.5 py-1.5 text-[12px] text-[#8E8E93]">
+          <Search className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Search</span>
+        </div>
+      </div>
+      <div className="flex-1 overflow-y-auto px-3 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="overflow-hidden rounded-[14px] bg-white">
+          {actions.map((action) => (
+            <SettingsRow
+              key={action}
+              label={action}
+              onClick={() => onTap(action)}
+              disabled={disabled}
+              highlighted={isHighlighted(action)}
+              showChevron={action !== "Done"}
+            />
+          ))}
+        </div>
+        <p className="mt-3 px-1 text-[10px] leading-relaxed text-[#8E8E93]">
+          Custom task simulator — tap the actions you would use in {appName}.
+        </p>
       </div>
     </div>
   );
