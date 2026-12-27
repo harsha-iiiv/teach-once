@@ -117,7 +117,7 @@ Teach Once is built for the Convex Build Break partner stack. Full details, env 
 | AssemblyAI | **Wired, key-gated** — transcribe + TTS (Telugu falls back to browser speech) | `convex/integrations.ts` → `transcribe`, `speak`; `src/screens/Capture.tsx` → `runTranscribe`; `src/screens/ParentGuide.tsx` → `speakLine` |
 | Firecrawl | **Wired, key-gated** — v2 scrape + search, used by `buildProcedure` | `convex/integrations.ts` → `research`, `researchOfficialDoc` |
 | supermemory | **Wired, key-gated** — v5 remember + recall, used by `buildProcedure` | `convex/integrations.ts` → `remember`, `recall`; `convex/members.ts` → `memories`, `addMemory` |
-| Photon | **Wired, key-gated** — real v1 calls; project has 0 spaces so `sendGuide` returns `sent: false` until a conversation exists | `convex/integrations.ts` → `sendGuide`; `convex/http.ts` → `/photon/webhook`; `src/screens/ProcedureDetail.tsx` → `handleSend` |
+| Photon | **Wired, key-gated** — real v1 calls; no Photon conversation yet, so `sendGuide` returns `sent: false` until one exists | `convex/integrations.ts` → `sendGuide`; `convex/http.ts` → `/photon/webhook`; `src/screens/ProcedureDetail.tsx` → `handleSend` |
 | HEDRA | **Wired, key-gated** — real v3 calls; `HEDRA_API_KEY` not set → graceful `not_configured` | `convex/integrations.ts` → `generateVideo`; `convex/procedures.ts` → `setVideo`; `src/screens/ProcedureDetail.tsx` → `handleGenerateVideo` |
 | Anchor Browser | **Wired, key-gated** — real `perform-web-task` call; key not set → demo fallback; backend action only | `convex/integrations.ts` → `verifyProcedure` |
 | WorkOS | **Wired, key-gated** — authorize URL + code exchange helpers; keys not set → `configured: false`; backend only | `convex/workos.ts` → `status`, `getAuthorizationUrl`, `authenticateWithCode` |
@@ -240,12 +240,15 @@ src/
   screens/              Dashboard, Capture, ProcedureDetail, ParentGuide, LiveProgress
   components/           PhoneFrame, IPhoneSettings, AndroidSettings
   lib/capture.ts        iPhone capture helpers (+ capture.test.ts)
-  lib/guide.ts          Android simulator + drift recovery helpers
+  lib/guide.ts          Android simulator + drift recovery helpers (+ guide.test.ts)
+  lib/simulator.ts      interactive iPhone simulator screens (+ simulator.test.ts)
   lib/recovery.ts       findRecoveredLabel, progressPercent (+ recovery.test.ts)
+  assets/               chatgpt-cat.jpg (AI-generated demo picture)
+public/demo.mp4         70-second demo video with voiceover
 tests/smoke.test.ts     docs/config/partner-evidence smoke tests
 scripts/smoke.mjs       build + Convex /health smoke check
 scripts/verify-partners.mjs  live partner checks
-docs/                   partners.md, demo-script.md, status notes
+docs/                   partners.md, demo-script.md
 hackathon.md            Convex Build Break build log
 .github/workflows/      GitHub Pages deploy
 ```

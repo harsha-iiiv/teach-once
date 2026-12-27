@@ -9,3 +9,4 @@ dist
 
 .env.secrets
 .env.agent
+.capy-managed.json

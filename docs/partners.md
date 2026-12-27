@@ -12,7 +12,7 @@ The Build Break build log with the same evidence lives in [`../hackathon.md`](..
 | **AssemblyAI** | **Wired, key-gated** — real transcribe + TTS calls, wired into Capture and Parent guide | `convex/integrations.ts` → `transcribe`, `speak`; `src/screens/Capture.tsx` → `runTranscribe`; `src/screens/ParentGuide.tsx` → `speakLine` |
 | **Firecrawl** | **Wired, key-gated** — real v2 scrape + search, used by `buildProcedure` | `convex/integrations.ts` → `research`, `researchOfficialDoc`; `convex/procedureLogic.ts` → `officialDocForTask` |
 | **supermemory** | **Wired, key-gated** — real v5 remember + recall, used by `buildProcedure` | `convex/integrations.ts` → `remember`, `recall`, `recallMemories`; `convex/members.ts` → `memories`, `addMemory`; `convex/seed.ts` → `seedDemo` |
-| **Photon** | **Wired, key-gated** — real v1 spaces/users/messages calls; project has 0 spaces so `sendGuide` returns `sent: false` until a conversation exists | `convex/integrations.ts` → `sendGuide`; `convex/http.ts` → `/photon/webhook`; `src/screens/ProcedureDetail.tsx` → `handleSend` |
+| **Photon** | **Wired, key-gated** — real v1 spaces/users/messages calls; no Photon conversation yet, so `sendGuide` returns `sent: false` until one exists | `convex/integrations.ts` → `sendGuide`; `convex/http.ts` → `/photon/webhook`; `src/screens/ProcedureDetail.tsx` → `handleSend` |
 | **HEDRA** | **Wired, key-gated** — real v3 model/job calls; `HEDRA_API_KEY` not set → graceful `not_configured` | `convex/integrations.ts` → `generateVideo`; `convex/procedures.ts` → `setVideo`; `src/screens/ProcedureDetail.tsx` → `handleGenerateVideo` |
 | **Anchor Browser** | **Wired, key-gated** — real `perform-web-task` call; key not set → graceful demo fallback; backend action only | `convex/integrations.ts` → `verifyProcedure`; `convex/procedures.ts` → `setVerifiedBy` |
 | **WorkOS** | **Wired, key-gated** — authorize URL + code exchange helpers; keys not set → `configured: false`; backend only | `convex/workos.ts` → `status`, `getAuthorizationUrl`, `authenticateWithCode` |
@@ -242,7 +242,7 @@ curl -sS "$(grep '^VITE_CONVEX_SITE_URL=' .env.local | cut -d= -f2-)/photon/webh
 
 `node scripts/verify-partners.mjs` checks the Photon project (`GET /v1/projects/{id}` → 200) and reports `spaces=0; users=0`.
 
-**Real vs. fallback.** Real Photon v1 API calls when the keys are set. **Current state:** the Photon project has 0 spaces and 0 users, so `sendGuide` returns `{ sent: false, provider: "photon", message: "No Photon conversation found yet — message the Photon line once, then send again.", guideUrl }` — no WhatsApp message is delivered until a conversation exists (or `PHOTON_SPACE_ID` / `PHOTON_SENDER_ID` are set). Without keys it returns `{ sent: false, provider: "demo", message: "Guide link ready — connect Photon to deliver it on WhatsApp.", guideUrl }`.
+**Real vs. fallback.** Real Photon v1 API calls when the keys are set. **Current state:** the Photon project has no conversation yet, so `sendGuide` returns `{ sent: false, provider: "photon", message: "No Photon conversation found yet — message the Photon line once, then send again.", guideUrl }` — no WhatsApp message is delivered until a conversation exists (or `PHOTON_SPACE_ID` / `PHOTON_SENDER_ID` are set). Without keys it returns `{ sent: false, provider: "demo", message: "Guide link ready — connect Photon to deliver it on WhatsApp.", guideUrl }`.
 
 ---
 
@@ -396,7 +396,7 @@ npx convex run agents:extractProcedure '{"title":"Update phone software","descri
 
 **How to verify.** Open any seeded procedure (for example "Update phone software") and look for the `✓ Checked on iPhone 15 Pro simulator` chip in the header.
 
-**Real vs. fallback.** **Metadata only.** No Revyl API call, CLI run, or CI workflow exists in this repo yet. The `verifiedBy` string is a placeholder label until a real Revyl run is wired in. (`verifyProcedure` can overwrite `verifiedBy` with `"Anchor Browser agent · {host}"` when Anchor verifies.)
+**Real vs. fallback.** **Metadata only.** No Revyl API call, CLI run, or CI workflow exists in this repo yet. The `verifiedBy` string is set by the app until a real Revyl run is wired in. (`verifyProcedure` can overwrite `verifiedBy` with `"Anchor Browser agent · {host}"` when Anchor verifies.)
 
 ---
 
