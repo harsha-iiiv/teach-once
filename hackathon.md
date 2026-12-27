@@ -41,8 +41,9 @@ What is in the repo today:
 | `961da04` | Add shared `PhoneFrame` component and ignore secret env files |
 | `88237d2` | Add GitHub Pages deployment workflow and relative base |
 | `08216be` | Commit generated Convex client types so CI builds |
+| `95cc954` | Build Teach Once: capture studio, Telugu parent guide with UI drift recovery, live dashboard, real partner integrations (5 Capy subagents in parallel) |
 
-### Session log (working tree, pending coordinator commit)
+### Session log
 
 - **Backend:** real partner actions in `convex/integrations.ts` (AssemblyAI `transcribe` + `speak`, Firecrawl v2 `research` + `researchOfficialDoc`, supermemory v5 `remember` + `recall`, Photon `sendGuide`, HEDRA `generateVideo`, Anchor Browser `verifyProcedure`, Sentry `reportError`), Mastra agents in `convex/agents.ts`, deterministic fallback in `convex/procedureLogic.ts`, WorkOS helpers in `convex/workos.ts`, HTTP router in `convex/http.ts` (`/health`, `/photon/webhook`).
 - **UI:** Capture studio with iPhone simulator + narration/transcription (`src/screens/Capture.tsx`, `src/components/IPhoneSettings.tsx`), Parent guide with Galaxy S24 simulator + drift recovery + stuck help (`src/screens/ParentGuide.tsx`, `src/components/AndroidSettings.tsx`), Procedure graph with send/video/official doc (`src/screens/ProcedureDetail.tsx`), Family dashboard + Live progress (`src/screens/Dashboard.tsx`, `src/screens/LiveProgress.tsx`), app shell (`src/App.tsx`, `src/styles.css`).
@@ -89,8 +90,8 @@ Other stack names (Daytona, InstaBox, treg, Entire, gitcafe) have no source refe
 - **Activate the key-gated partners:** set `HEDRA_API_KEY` (+ `HEDRA_REFERENCE_IMAGE_URL`), `ANCHORBROWSER_API_KEY`, `WORKOS_API_KEY` + `WORKOS_CLIENT_ID`, `SENTRY_DSN`, and an LLM key (`MASTRA_GATEWAY_API_KEY` / `OPENAI_API_KEY` / `ANTHROPIC_API_KEY`) on the Convex deployment so `generateVideo`, `verifyProcedure`, WorkOS auth, `reportError`, and the Mastra agents run live instead of falling back.
 - **Photon conversation:** message the Photon line once (or set `PHOTON_SPACE_ID` / `PHOTON_SENDER_ID`) so `sendGuide` can deliver the guide link on WhatsApp; today it returns `sent: false` with a clear message because the project has 0 spaces/users.
 - **Wire the remaining backend actions into the UI:** `verifyProcedure` (Anchor) and `reportError` (Sentry) are backend actions with no button yet; `remember` is not called from a UI flow yet; WorkOS helpers have no sign-in screen yet.
-- **Initialize Sentry in the frontend:** add `Sentry.init` + an error boundary in `src/` and a `SENTRY_DSN` env var.
-- **Deep link `?guide=<procedureId>`:** `sendGuide` builds `https://harsha-iiiv.github.io/teach-once/?guide=<procedureId>`, but the SPA does not parse `?guide=` yet — wire it in `src/App.tsx` so the link opens the parent guide directly.
+- **Initialize Sentry in the frontend:** `src/main.tsx` now calls `Sentry.init` when `VITE_SENTRY_DSN` is set; add the DSN in the Pages build env to activate it.
+- **Deep link `?guide=<procedureId>`:** `sendGuide` builds `https://harsha-iiiv.github.io/teach-once/?guide=<procedureId>`, and `src/App.tsx` now parses `?guide=` to open the parent guide directly.
 - **Telugu voice:** AssemblyAI TTS does not support Telugu yet, so Telugu lines use browser speech synthesis (`te-IN`); consider a Telugu-capable TTS or pre-rendered audio for consistent playback.
 - **Run Revyl for real:** verify procedures on the iPhone 15 Pro simulator and Galaxy S24 emulator in CI and store actual run identifiers in `verifiedBy`.
 - **Keep the build log current:** update this file and `docs/partners.md` as new partner calls are wired.
