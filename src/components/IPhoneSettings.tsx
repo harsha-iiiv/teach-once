@@ -43,6 +43,12 @@ import {
   SETTINGS_ACTIONS,
   SETTINGS_ROWS,
 } from "../lib/capture";
+import type {
+  SimAction,
+  SimElement,
+  SimInput,
+  SimScreen,
+} from "../lib/simulator";
 
 export type IPhoneSettingsProps = {
   screen: IPhoneScreen;
@@ -51,6 +57,14 @@ export type IPhoneSettingsProps = {
   disabled?: boolean;
   /** Title shown on the generic app screen for custom captures. */
   appName?: string;
+  /** Data-driven app screen for custom captures. */
+  simScreen?: SimScreen;
+  simInput?: string;
+  simFlags?: Record<string, boolean>;
+  onSimInput?: (value: string) => void;
+  onSimAction?: (action: SimAction) => void;
+  onSimSubmit?: (input: SimInput, value: string) => void;
+  onSimBack?: () => void;
   /** PhoneFrame already draws the status bar; pass false when embedded there. */
   showStatusBar?: boolean;
 };
@@ -69,6 +83,13 @@ export default function IPhoneSettings({
   highlight,
   disabled = false,
   appName = "App",
+  simScreen,
+  simInput = "",
+  simFlags = {},
+  onSimInput,
+  onSimAction,
+  onSimSubmit,
+  onSimBack,
   showStatusBar = true,
 }: IPhoneSettingsProps) {
   const isHighlighted = (label: string) =>
@@ -115,7 +136,20 @@ export default function IPhoneSettings({
           />
         )}
         {screen === "downloading" && <DownloadingScreen />}
-        {screen === "app" && (
+        {screen === "app" && simScreen && (
+          <SimAppScreen
+            screen={simScreen}
+            input={simInput}
+            flags={simFlags}
+            disabled={disabled}
+            isHighlighted={isHighlighted}
+            onInput={onSimInput ?? (() => undefined)}
+            onAction={onSimAction ?? (() => undefined)}
+            onSubmit={onSimSubmit ?? (() => undefined)}
+            onBack={onSimBack ?? (() => undefined)}
+          />
+        )}
+        {screen === "app" && !simScreen && (
           <AppScreen
             onTap={onTap}
             disabled={disabled}
@@ -519,6 +553,236 @@ function SettingsScreen({ onTap, disabled, isHighlighted }: ScreenProps) {
             highlighted={isHighlighted("App Store")}
           />
         </SettingsGroup>
+      </div>
+    </div>
+  );
+}
+
+function SimAppScreen({
+  screen,
+  input,
+  flags,
+  disabled,
+  isHighlighted,
+  onInput,
+  onAction,
+  onSubmit,
+  onBack,
+}: {
+  screen: SimScreen;
+  input: string;
+  flags: Record<string, boolean>;
+  disabled: boolean;
+  isHighlighted: (label: string) => boolean;
+  onInput: (value: string) => void;
+  onAction: (action: SimAction) => void;
+  onSubmit: (input: SimInput, value: string) => void;
+  onBack: () => void;
+}) {
+  const visible = (el: SimElement): boolean => {
+    if (el.type !== "action") return true;
+    if (el.showIf && !flags[el.showIf]) return false;
+    if (el.hideIf && flags[el.hideIf]) return false;
+    return true;
+  };
+
+  const blocks: ReactNode[] = [];
+  let rowBuffer: SimAction[] = [];
+  const flushRows = () => {
+    if (rowBuffer.length === 0) return;
+    const rows = rowBuffer;
+    rowBuffer = [];
+    blocks.push(
+      <div
+        key={`rows-${blocks.length}`}
+        className="overflow-hidden rounded-[14px] bg-white"
+      >
+        {rows.map((action) => {
+          const active = isHighlighted(action.label);
+          return (
+            <button
+              key={action.label}
+              type="button"
+              onClick={() => onAction(action)}
+              disabled={disabled}
+              aria-label={action.label}
+              className={`relative flex h-11 w-full items-center gap-2.5 px-3 text-left transition active:bg-black/[0.05] disabled:cursor-not-allowed disabled:opacity-60 ${
+                active ? "z-10 bg-[#007AFF]/10" : ""
+              }`}
+            >
+              {action.emoji && (
+                <span
+                  className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-black/[0.05] text-[15px]"
+                  aria-hidden="true"
+                >
+                  {action.emoji}
+                </span>
+              )}
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[13px] leading-tight text-black">
+                  {action.label}
+                </span>
+                {action.sub && (
+                  <span className="block truncate text-[10px] leading-tight text-[#8E8E93]">
+                    {action.sub}
+                  </span>
+                )}
+              </span>
+              {action.badge && (
+                <span className="grid h-[18px] min-w-[18px] shrink-0 place-items-center rounded-full bg-[#FF3B30] px-1 text-[10px] font-bold leading-none text-white">
+                  {action.badge}
+                </span>
+              )}
+              {action.toggle ? (
+                <Toggle on={Boolean(action.toggleFlag && flags[action.toggleFlag])} />
+              ) : (
+                <ChevronRight
+                  className="h-4 w-4 shrink-0 text-[#C7C7CC]"
+                  strokeWidth={2.4}
+                  aria-hidden="true"
+                />
+              )}
+              {active && (
+                <span
+                  className="pointer-events-none absolute inset-0 z-10 animate-pulse rounded-[10px] ring-2 ring-[#007AFF]"
+                  aria-hidden="true"
+                />
+              )}
+            </button>
+          );
+        })}
+      </div>,
+    );
+  };
+
+  for (const el of screen.elements) {
+    if (el.type === "action" && (el.kind ?? "row") === "row") {
+      if (!visible(el)) continue;
+      rowBuffer.push(el);
+      continue;
+    }
+    flushRows();
+    if (el.type === "action") {
+      if (!visible(el)) continue;
+      const active = isHighlighted(el.label);
+      const primary = el.kind === "primary";
+      const chip = el.kind === "chip";
+      blocks.push(
+        <button
+          key={`action-${el.label}-${blocks.length}`}
+          type="button"
+          onClick={() => onAction(el)}
+          disabled={disabled}
+          aria-label={el.label}
+          className={
+            chip
+              ? `inline-flex w-fit items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-medium transition active:scale-[0.98] disabled:opacity-60 ${
+                  active
+                    ? "border-[#007AFF] bg-[#007AFF] text-white"
+                    : "border-[#007AFF]/30 bg-[#007AFF]/10 text-[#007AFF]"
+                }`
+              : `flex h-11 w-full items-center justify-center gap-2 rounded-[14px] px-4 text-[13px] font-semibold transition active:scale-[0.99] disabled:opacity-60 ${
+                  primary
+                    ? "bg-[#007AFF] text-white"
+                    : "bg-white text-[#007AFF]"
+                } ${active ? "ring-2 ring-[#007AFF] ring-offset-2 ring-offset-[#F2F2F7]" : ""}`
+          }
+        >
+          {el.emoji && <span aria-hidden="true">{el.emoji}</span>}
+          {el.label}
+        </button>,
+      );
+    } else if (el.type === "input") {
+      blocks.push(
+        <form
+          key={`input-${blocks.length}`}
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!disabled) onSubmit(el, input);
+          }}
+          className="flex items-center gap-2"
+        >
+          <input
+            value={input}
+            onChange={(event) => onInput(event.target.value)}
+            placeholder={el.placeholder}
+            disabled={disabled}
+            aria-label={el.placeholder}
+            className="h-10 min-w-0 flex-1 rounded-[12px] border border-black/10 bg-white px-3 text-[13px] text-black outline-none placeholder:text-[#8E8E93] focus:border-[#007AFF] disabled:opacity-60"
+          />
+          <button
+            type="submit"
+            disabled={disabled}
+            aria-label={el.submitLabel}
+            className="h-10 shrink-0 rounded-[12px] bg-[#007AFF] px-3.5 text-[13px] font-semibold text-white transition active:scale-[0.98] disabled:opacity-60"
+          >
+            {el.submitLabel}
+          </button>
+        </form>,
+      );
+    } else if (el.type === "bubble") {
+      blocks.push(
+        <div
+          key={`bubble-${blocks.length}`}
+          className={`max-w-[85%] rounded-2xl px-3 py-2 text-[12px] leading-snug ${
+            el.from === "user"
+              ? "ml-auto rounded-tr-sm bg-[#007AFF] text-white"
+              : "rounded-tl-sm bg-white text-black shadow-sm"
+          }`}
+        >
+          {el.text}
+        </div>,
+      );
+    } else if (el.type === "image") {
+      blocks.push(
+        <div
+          key={`image-${blocks.length}`}
+          className="flex flex-col items-center rounded-[14px] bg-white px-4 py-5 text-center shadow-sm"
+        >
+          <span className="text-[52px] leading-none" aria-hidden="true">
+            {el.emoji}
+          </span>
+          <p className="mt-2 text-[12px] font-medium text-black">{el.caption}</p>
+        </div>,
+      );
+    } else if (el.type === "note") {
+      blocks.push(
+        <p
+          key={`note-${blocks.length}`}
+          className="px-1 text-[11px] leading-relaxed text-[#8E8E93]"
+        >
+          {el.text}
+        </p>,
+      );
+    }
+  }
+  flushRows();
+
+  return (
+    <div className="flex h-full flex-col bg-[#F2F2F7]">
+      <div className="flex items-center gap-1 px-2 pb-1.5 pt-2.5">
+        <button
+          type="button"
+          onClick={onBack}
+          disabled={disabled}
+          aria-label="Back"
+          className="grid h-8 w-8 place-items-center rounded-full text-[#007AFF] transition active:bg-black/[0.05] disabled:opacity-50"
+        >
+          <ChevronLeft className="h-5 w-5" strokeWidth={2.4} aria-hidden="true" />
+        </button>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[10px] font-medium uppercase tracking-wide text-[#8E8E93]">
+            {screen.app}
+          </span>
+          {screen.title && (
+            <span className="block truncate text-[15px] font-semibold leading-tight text-black">
+              {screen.title}
+            </span>
+          )}
+        </span>
+      </div>
+      <div className="flex-1 space-y-2.5 overflow-y-auto px-3 pb-4 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {blocks}
       </div>
     </div>
   );

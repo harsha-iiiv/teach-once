@@ -33,6 +33,14 @@ import type { Id } from "../../convex/_generated/dataModel";
 import IPhoneSettings from "../components/IPhoneSettings";
 import PhoneFrame from "../components/PhoneFrame";
 import {
+  SIM_BACK,
+  SIM_HOME,
+  getSimScreen,
+  simEntryFor,
+  type SimAction,
+  type SimInput,
+} from "../lib/simulator";
+import {
   DEMO_STEPS,
   DEMO_TITLE,
   DEMO_TRANSCRIPT,
@@ -94,6 +102,12 @@ export default function Capture({ onDone, onCancel }: Props) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [screen, setScreen] = useState<IPhoneScreen>("home");
   const [appName, setAppName] = useState("App");
+  const [simScreenId, setSimScreenId] = useState<string | null>(null);
+  const [simStack, setSimStack] = useState<string[]>([]);
+  const [simInput, setSimInput] = useState("");
+  const [simQuery, setSimQuery] = useState("");
+  const [simFlags, setSimFlags] = useState<Record<string, boolean>>({});
+  const [simReturn, setSimReturn] = useState<IPhoneScreen>("home");
   const [steps, setSteps] = useState<CapturedStep[]>([]);
   const [elapsed, setElapsed] = useState(0);
   const [nudge, setNudge] = useState<string | null>(null);
@@ -222,11 +236,21 @@ export default function Capture({ onDone, onCancel }: Props) {
     }
   };
 
+  const resetSim = () => {
+    setSimScreenId(null);
+    setSimStack([]);
+    setSimInput("");
+    setSimQuery("");
+    setSimFlags({});
+    setSimReturn("home");
+  };
+
   const startRecording = () => {
     if (busy) return;
     setSteps([]);
     setScreen("home");
     setAppName("App");
+    resetSim();
     setElapsed(0);
     setNudge(null);
     setPhase("recording");
@@ -242,6 +266,7 @@ export default function Capture({ onDone, onCancel }: Props) {
     setSteps(DEMO_STEPS.map((step) => ({ ...step })));
     setScreen("downloading");
     setAppName("App");
+    resetSim();
     setPhase("complete");
     setElapsed(12);
     setNudge(null);
@@ -253,6 +278,15 @@ export default function Capture({ onDone, onCancel }: Props) {
     if (!next) return;
     if (next === "app" && (screen === "home" || screen === "settings")) {
       setAppName(label);
+      const entry = simEntryFor(screen, label);
+      if (entry) {
+        setSimScreenId(entry);
+        setSimStack([]);
+        setSimInput("");
+        setSimQuery("");
+        setSimFlags({});
+        setSimReturn(screen);
+      }
     }
     if (phase === "recording") {
       const step = capturedStepFor(screen, label);
@@ -268,6 +302,71 @@ export default function Capture({ onDone, onCancel }: Props) {
         ? "Those taps weren't recorded — press Start recording to capture them."
         : "Press Record again to capture more steps.",
     );
+  };
+
+  const recordSimStep = (label: string, note: string) => {
+    if (phase !== "recording" || !simScreenId) return;
+    setSteps((prev) => [...prev, { label, screen: simScreenId, note }]);
+  };
+
+  const simNavigate = (next: string) => {
+    if (next === SIM_HOME) {
+      resetSim();
+      setScreen("home");
+      return;
+    }
+    if (next === SIM_BACK) {
+      resetSim();
+      setScreen(simReturn);
+      return;
+    }
+    setSimStack((stack) => (simScreenId ? [...stack, simScreenId] : stack));
+    setSimScreenId(next);
+    setSimInput("");
+    setSimQuery("");
+  };
+
+  const handleSimAction = (action: SimAction) => {
+    if (busy) return;
+    if (action.toggleFlag) {
+      const flag = action.toggleFlag;
+      setSimFlags((flags) => ({ ...flags, [flag]: !flags[flag] }));
+    }
+    if (action.setFlag) {
+      const flag = action.setFlag;
+      setSimFlags((flags) => ({ ...flags, [flag]: true }));
+    }
+    recordSimStep(action.label, action.note ?? `Tap ${action.label}`);
+    if (action.next) simNavigate(action.next);
+  };
+
+  const handleSimSubmit = (input: SimInput, value: string) => {
+    if (busy) return;
+    const text = value.trim();
+    const note = text
+      ? `${input.notePrefix} “${text}” and tap ${input.submitLabel}`
+      : `Tap ${input.submitLabel}`;
+    if (input.setFlag) {
+      const flag = input.setFlag;
+      setSimFlags((flags) => ({ ...flags, [flag]: true }));
+    }
+    recordSimStep(input.submitLabel, note);
+    simNavigate(input.next);
+    setSimQuery(text);
+  };
+
+  const handleSimBack = () => {
+    if (busy) return;
+    if (simStack.length > 0) {
+      const prev = simStack[simStack.length - 1];
+      setSimStack((stack) => stack.slice(0, -1));
+      setSimScreenId(prev);
+      setSimInput("");
+      setSimQuery("");
+      return;
+    }
+    resetSim();
+    setScreen(simReturn);
   };
 
   const removeStep = (index: number) => {
@@ -346,6 +445,7 @@ export default function Capture({ onDone, onCancel }: Props) {
     setPhase("idle");
     setScreen("home");
     setAppName("App");
+    resetSim();
     setSteps([]);
     setElapsed(0);
     setNudge(null);
@@ -509,6 +609,20 @@ export default function Capture({ onDone, onCancel }: Props) {
                 highlight={highlight}
                 disabled={busy}
                 appName={appName}
+                simScreen={
+                  simScreenId
+                    ? getSimScreen(simScreenId, {
+                        query: simQuery,
+                        appName,
+                      })
+                    : undefined
+                }
+                simInput={simInput}
+                simFlags={simFlags}
+                onSimInput={setSimInput}
+                onSimAction={handleSimAction}
+                onSimSubmit={handleSimSubmit}
+                onSimBack={handleSimBack}
                 showStatusBar={false}
               />
             </PhoneFrame>
