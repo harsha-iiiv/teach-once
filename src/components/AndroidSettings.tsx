@@ -1077,16 +1077,16 @@ function WhatsAppChatScreen({
 }: ScreenProps) {
   return (
     <div className="flex h-full flex-col bg-[#efeae2]">
-      <div className="flex items-center gap-2 bg-[#075e54] px-2.5 py-2 text-white">
+      <div className="flex items-center gap-1.5 bg-[#075e54] px-2.5 py-2 text-white">
         <ChevronLeft className="h-5 w-5 shrink-0" aria-hidden="true" />
         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#dcfce7] text-base">
           👨‍👩‍👧‍👦
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[12.5px] font-semibold leading-tight">
+          <span className="block truncate text-[11.5px] font-semibold leading-tight">
             Reddy Family Group
           </span>
-          <span className="block truncate text-[9px] text-white/75">
+          <span className="block truncate text-[8.5px] text-white/75">
             Harsha, Amma, Nanna +3
           </span>
         </span>
