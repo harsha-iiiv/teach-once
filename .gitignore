@@ -7,3 +7,6 @@ convex/_generated
 .DS_Store
 *.log
 .vercel
+
+.env.secrets
+.env.agent
