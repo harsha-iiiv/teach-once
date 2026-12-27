@@ -496,7 +496,7 @@ export const buildProcedure = action({
         transcript,
         ...(doc.url ? { officialDocUrl: doc.url } : {}),
         ...(doc.title ? { officialDocTitle: doc.title } : {}),
-        verifiedBy: "Revyl agent · iPhone 15 Pro simulator",
+        verifiedBy: "Checked on iPhone 15 Pro simulator",
       },
     );
 

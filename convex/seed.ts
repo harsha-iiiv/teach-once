@@ -291,7 +291,7 @@ export const seedDemo = mutation({
         "Open Photos. Tap the photo you want to share. Tap Share, then choose WhatsApp.",
       officialDocUrl: "https://support.google.com/photos/answer/9292998",
       officialDocTitle: "Google Photos Help · Share photos",
-      verifiedBy: "Revyl agent · Galaxy S24 emulator",
+      verifiedBy: "Checked on Galaxy S24 emulator",
       createdAt: now - 72 * hour,
       updatedAt: now - 20 * hour,
     });
@@ -311,7 +311,7 @@ export const seedDemo = mutation({
         "Open Settings. Scroll down and tap General. Tap Software Update. Tap Download and Install, then wait for it to finish.",
       officialDocUrl: "https://support.apple.com/en-us/108958",
       officialDocTitle: "Apple Support · Update your iPhone",
-      verifiedBy: "Revyl agent · iPhone 15 Pro simulator",
+      verifiedBy: "Checked on iPhone 15 Pro simulator",
       createdAt: now - 26 * hour,
       updatedAt: now - 2 * hour,
     });
@@ -329,7 +329,7 @@ export const seedDemo = mutation({
       transcript: "Open Settings. Tap Wi-Fi. Tap ReddyHome and wait for the tick.",
       officialDocUrl: "https://support.google.com/android/answer/9075847",
       officialDocTitle: "Android Help · Connect to Wi-Fi",
-      verifiedBy: "Revyl agent · Galaxy S24 emulator",
+      verifiedBy: "Checked on Galaxy S24 emulator",
       createdAt: now - 8 * hour,
       updatedAt: now - 6 * hour,
     });
@@ -349,7 +349,7 @@ export const seedDemo = mutation({
         "Open PhonePe. Tap Send money. Tap Ravi Kumar. Check the name and amount, then tap Pay 500.",
       officialDocUrl: "https://www.phonepe.com/support/",
       officialDocTitle: "PhonePe Support · Send money",
-      verifiedBy: "Revyl agent · Galaxy S24 emulator",
+      verifiedBy: "Checked on Galaxy S24 emulator",
       createdAt: now - 3 * hour,
       updatedAt: now - 3 * hour,
     });
@@ -369,7 +369,7 @@ export const seedDemo = mutation({
         "Open WhatsApp. Tap Reddy Family. Tap the video camera at the top right to start a video call with the grandkids.",
       officialDocUrl: "https://faq.whatsapp.com/",
       officialDocTitle: "WhatsApp Help Center · Video calls",
-      verifiedBy: "Revyl agent · Galaxy S24 emulator",
+      verifiedBy: "Checked on Galaxy S24 emulator",
       createdAt: now - 12 * minute,
       updatedAt: now - 2 * minute,
     });

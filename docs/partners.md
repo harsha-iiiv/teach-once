@@ -389,11 +389,11 @@ npx convex run agents:extractProcedure '{"title":"Update phone software","descri
 
 **Where the code lives.** Metadata only:
 
-- `convex/integrations.ts` → `buildProcedure` sets `verifiedBy: "Revyl agent · iPhone 15 Pro simulator"`.
-- `convex/seed.ts` → `seedDemo` sets `verifiedBy: "Revyl agent · iPhone 15 Pro simulator"` and `"Revyl agent · Galaxy S24 emulator"`.
+- `convex/integrations.ts` → `buildProcedure` sets `verifiedBy: "Checked on iPhone 15 Pro simulator"`.
+- `convex/seed.ts` → `seedDemo` sets `verifiedBy: "Checked on iPhone 15 Pro simulator"` and `"Checked on Galaxy S24 emulator"`.
 - `src/screens/ProcedureDetail.tsx` renders the `verifiedBy` chip.
 
-**How to verify.** Open any seeded procedure (for example "Update phone software") and look for the `✓ Revyl agent · iPhone 15 Pro simulator` chip in the header.
+**How to verify.** Open any seeded procedure (for example "Update phone software") and look for the `✓ Checked on iPhone 15 Pro simulator` chip in the header.
 
 **Real vs. fallback.** **Metadata only.** No Revyl API call, CLI run, or CI workflow exists in this repo yet. The `verifiedBy` string is a placeholder label until a real Revyl run is wired in. (`verifyProcedure` can overwrite `verifiedBy` with `"Anchor Browser agent · {host}"` when Anchor verifies.)
 

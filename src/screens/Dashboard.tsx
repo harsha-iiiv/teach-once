@@ -13,6 +13,7 @@ import {
   ListChecks,
   Mic,
   PartyPopper,
+  PlayCircle,
   Plus,
   Radio,
   RefreshCw,
@@ -30,6 +31,7 @@ type Props = {
   onOpenProcedure: (id: Id<"procedures">) => void;
   onTeach: () => void;
   onOpenGuide: (id: Id<"procedures">) => void;
+  onWatchDemo: (id: Id<"procedures">) => void;
   onOpenLive: (id: Id<"procedures">) => void;
 };
 
@@ -124,6 +126,7 @@ export default function Dashboard({
   onOpenProcedure,
   onTeach,
   onOpenGuide,
+  onWatchDemo,
   onOpenLive,
 }: Props) {
   const members = useQuery(api.members.list, {});
@@ -153,6 +156,7 @@ export default function Dashboard({
     procedures.find((p) => p.status === "ready") ??
     procedures.find((p) => p.status === "sent") ??
     procedures[0];
+  const liveProcedure = procedures.find((p) => p.status === "sent");
   const unreadCount = (notifications ?? []).filter((n) => !n.read).length;
   const memoryList = memories ?? [];
 
@@ -253,6 +257,16 @@ export default function Dashboard({
               {featuredProcedure && (
                 <button
                   type="button"
+                  onClick={() => onWatchDemo(featuredProcedure._id)}
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-teal px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal/90 hover:shadow-md"
+                >
+                  <PlayCircle className="h-4 w-4" />
+                  Watch the 30-second demo
+                </button>
+              )}
+              {featuredProcedure && (
+                <button
+                  type="button"
                   onClick={() => onOpenGuide(featuredProcedure._id)}
                   className="inline-flex items-center justify-center gap-2 rounded-full border border-line bg-cream/70 px-5 py-3 text-sm font-medium transition hover:border-teal/40 hover:bg-cream"
                 >
@@ -261,6 +275,16 @@ export default function Dashboard({
                 </button>
               )}
             </div>
+            {featuredProcedure && (
+              <p className="mt-3 text-xs leading-relaxed text-muted">
+                <span className="font-medium text-ink/80">
+                  Watch the 30-second demo
+                </span>{" "}
+                opens {parentName}&apos;s phone and plays “{featuredProcedure.title}”
+                for you — wrong tap, renamed button, Telugu recovery line and
+                all.
+              </p>
+            )}
 
             <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted">
               <span className="inline-flex items-center gap-1.5">
@@ -384,6 +408,30 @@ export default function Dashboard({
           )}
         </aside>
       </section>
+
+      {liveProcedure && (
+        <button
+          type="button"
+          onClick={() => onOpenLive(liveProcedure._id)}
+          className="group flex w-full flex-wrap items-center gap-3 rounded-2xl border border-teal/25 bg-teal-soft/50 px-5 py-3.5 text-left transition hover:border-teal/50 hover:bg-teal-soft"
+        >
+          <span className="relative flex h-2.5 w-2.5 shrink-0">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-teal opacity-60" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-teal" />
+          </span>
+          <span className="min-w-0 flex-1 text-sm">
+            <span className="font-semibold text-ink">Live now:</span>{" "}
+            <span className="text-ink/80">
+              {parentName} is using “{liveProcedure.title}” on her{" "}
+              {parentDevice}.
+            </span>
+          </span>
+          <span className="inline-flex items-center gap-1 text-xs font-semibold text-teal">
+            Watch live
+            <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+          </span>
+        </button>
+      )}
 
       {/* Guides */}
       <section>

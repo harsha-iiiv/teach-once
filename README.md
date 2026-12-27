@@ -200,12 +200,13 @@ All partner keys are optional: every action returns a clearly labelled fallback 
 
 The full 90-second script with exact clicks and narration is in [`docs/demo-script.md`](docs/demo-script.md). The short version:
 
-1. **Family** — open the app; the Reddy family, three guides, Amma's memory, and Wins are seeded.
-2. **Teach** — click **Teach a new task** (or **Teach**), click **Start recording**, tap **Settings → General → Software Update → Download and Install** on the iPhone simulator (or click **Use demo capture**), click **Use demo narration**, then **Generate guide**.
-3. **Procedure graph** — four steps with EN + Telugu voice lines, graph health, the `verifiedBy` chip, and the **Official reference** card.
-4. **Parent guide** — click **Open parent guide**, confirm **Update phone software**, click **Start the guide**, then tap the glowing targets on the Galaxy S24 simulator: **Settings** → **General** → **System update** → **Download and install**.
-5. **Drift recovery** — on step 3 the row has moved from "Software Update" to "System update"; the guide shows the "UI changed" badge and "The button moved — it's now under “System update”." with a Telugu line, and highlights **System update**.
-6. **Done** — after step 4 the celebration screen shows "Amma did it 🎉" and "Recovered automatically: “Software Update” is now “System update”."; **Back to family** shows the Wins card "Amma did it 🎉 — She finished “Update phone software” without calling you." and **Live** shows the event feed.
+1. **Family** — open the app; the Reddy family, five guides, Amma's 8 memories, and 3 wins are seeded. A **Live now** strip points at the in-progress "Video call the grandkids" session.
+2. **Watch the 30-second demo** — click the teal button in the hero. It opens Amma's phone on the featured guide ("Send money safely" on PhonePe) and plays the whole thing for you: wrong tap on "Suresh", the drift from "Ravi Kumar" to "Ravi Kumar (Milkman)", the Telugu recovery line, Pay ₹500, and the confetti celebration. **Demo playing · Stop** lets you take over at any time.
+3. **Teach** — click **Teach a new task** (or **Teach**), click **Start recording**, tap **Settings → General → Software Update → Download and Install** on the iPhone simulator (or click **Use demo capture**), click **Use demo narration**, then **Generate guide**.
+4. **Procedure graph** — four steps with EN + Telugu voice lines, graph health, the `verifiedBy` chip, and the **Official reference** card.
+5. **Parent guide** — click **Open parent guide**, pick any of the five guides, click **Start the guide** (or **Watch Amma do it**), then tap the glowing targets on the Galaxy S24 simulator. The seeded wow cases: **Send money safely** (PhonePe, "Ravi Kumar" → "Ravi Kumar (Milkman)"), **Video call the grandkids** (WhatsApp, "Reddy Family" → "Reddy Family Group"), **Connect to Wi-Fi** (wrong tap on Bluetooth), **Update phone software** ("Software Update" → "System update"), and **Share a photo** (wrong tap on Delete).
+6. **Drift recovery** — when a label has moved, the guide shows the "UI changed" badge and "The button moved — it's now under …" with a Telugu line, highlights the new target, and persists the new label for next time.
+7. **Done** — the celebration screen shows "Amma did it 🎉", the recovered label, gentle nudges, and time; **Back to family** shows the new win and **Live** shows the event feed.
 
 ## Testing
 

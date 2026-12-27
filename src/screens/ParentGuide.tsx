@@ -51,6 +51,7 @@ type Props = {
   procedureId: Id<"procedures"> | null;
   onPickProcedure: (id: Id<"procedures">) => void;
   onBack: () => void;
+  autoStart?: boolean;
 };
 
 type Phase = "idle" | "guiding" | "completing" | "celebrating";
@@ -162,6 +163,8 @@ function pickTeluguVoice(
     voices.find((voice) => /^te([-_]|$)/i.test(voice.lang)) ??
     voices.find((voice) => /telugu/i.test(voice.name)) ??
     voices.find((voice) => /^te/i.test(voice.lang)) ??
+    voices.find((voice) => /^hi([-_]|$)/i.test(voice.lang)) ??
+    voices.find((voice) => /^en[-_]in/i.test(voice.lang)) ??
     null
   );
 }
@@ -257,10 +260,102 @@ function StatCard({
   );
 }
 
+const WRONG_TAP_BY_SCREEN: Partial<Record<AndroidScreen, string>> = {
+  home: "Clock",
+  settings: "Bluetooth",
+  software_update: "Update history",
+  system_update: "Update later",
+  wifi: "ReddyHome_5G",
+  photo_detail: "Delete",
+  whatsapp: "Aarav & Ananya",
+  whatsapp_chat: "Voice call",
+  phonepe: "Mobile recharge",
+  phonepe_send: "Suresh",
+  phonepe_confirm: "Change",
+};
+
+function AutoPilot({
+  active,
+  phase,
+  stepIndex,
+  busy,
+  drifted,
+  recoverySettled,
+  wrongLabel,
+  targetLabel,
+  onStart,
+  onTap,
+  onDone,
+}: {
+  active: boolean;
+  phase: Phase;
+  stepIndex: number;
+  busy: boolean;
+  drifted: boolean;
+  recoverySettled: boolean;
+  wrongLabel: string | null;
+  targetLabel: string;
+  onStart: () => void;
+  onTap: (label: string) => void;
+  onDone: () => void;
+}) {
+  const onStartRef = useRef(onStart);
+  onStartRef.current = onStart;
+  const onTapRef = useRef(onTap);
+  onTapRef.current = onTap;
+  const onDoneRef = useRef(onDone);
+  onDoneRef.current = onDone;
+  const wrongDoneRef = useRef<Set<number>>(new Set());
+
+  useEffect(() => {
+    if (!active) return;
+    if (phase === "idle") {
+      const id = window.setTimeout(() => onStartRef.current(), 900);
+      return () => window.clearTimeout(id);
+    }
+    if (phase === "celebrating") {
+      const id = window.setTimeout(() => onDoneRef.current(), 9000);
+      return () => window.clearTimeout(id);
+    }
+    if (phase !== "guiding" || busy) return;
+    if (drifted && !recoverySettled) return;
+    const delay = drifted ? 3600 : 2300;
+    let second: number | undefined;
+    const first = window.setTimeout(() => {
+      if (wrongLabel && !wrongDoneRef.current.has(stepIndex)) {
+        wrongDoneRef.current.add(stepIndex);
+        onTapRef.current(wrongLabel);
+        second = window.setTimeout(
+          () => onTapRef.current(targetLabel),
+          1900,
+        );
+        return;
+      }
+      onTapRef.current(targetLabel);
+    }, delay);
+    return () => {
+      window.clearTimeout(first);
+      if (second) window.clearTimeout(second);
+    };
+  }, [
+    active,
+    phase,
+    stepIndex,
+    busy,
+    drifted,
+    recoverySettled,
+    wrongLabel,
+    targetLabel,
+  ]);
+
+  return null;
+}
+
 export default function ParentGuide({
   procedureId,
   onPickProcedure,
   onBack,
+  autoStart = false,
 }: Props) {
   const procedures = useQuery(api.procedures.list, {});
   const members = useQuery(api.members.list, {});
@@ -302,6 +397,7 @@ export default function ParentGuide({
   const [error, setError] = useState<string | null>(null);
   const [resetArmed, setResetArmed] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [autoPlay, setAutoPlay] = useState(Boolean(autoStart));
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const speechTokenRef = useRef(0);
@@ -347,6 +443,10 @@ export default function ParentGuide({
       : null;
   const driftActive = Boolean(activeRecovery || driftedFromProcedure);
   const highlightLabel = phase === "guiding" && step ? targetLabel : undefined;
+  const autoWrongLabel =
+    autoPlay && driftActive && step
+      ? (WRONG_TAP_BY_SCREEN[phoneScreen] ?? null)
+      : null;
 
   const driftedNotes = useMemo(() => {
     if (!procedure) return [];
@@ -848,6 +948,7 @@ export default function ParentGuide({
 
   const pickProcedure = (id: Id<"procedures">) => {
     if (id === procedure._id) return;
+    setAutoPlay(false);
     resetLocalState();
     onPickProcedure(id);
   };
@@ -870,6 +971,19 @@ export default function ParentGuide({
   return (
     <div className="mx-auto max-w-6xl space-y-5">
       <style dangerouslySetInnerHTML={{ __html: GUIDE_CSS }} />
+      <AutoPilot
+        active={autoPlay}
+        phase={phase}
+        stepIndex={stepIndex}
+        busy={busy}
+        drifted={driftActive}
+        recoverySettled={Boolean(activeRecovery || driftedFromProcedure)}
+        wrongLabel={autoWrongLabel}
+        targetLabel={targetLabel}
+        onStart={() => void begin()}
+        onTap={handleTap}
+        onDone={() => setAutoPlay(false)}
+      />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
@@ -984,10 +1098,26 @@ export default function ParentGuide({
                   )}
                   {busy ? "Opening the guide…" : "Start the guide"}
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setAutoPlay(true)}
+                  disabled={busy || autoPlay}
+                  className="inline-flex items-center gap-2 rounded-full border border-teal/30 bg-teal-soft/60 px-5 py-3 text-sm font-semibold text-teal transition hover:bg-teal hover:text-white disabled:opacity-60"
+                >
+                  <Sparkles className="h-4 w-4" />
+                  {autoPlay ? "Starting demo…" : "Watch Amma do it"}
+                </button>
                 <span className="text-xs text-muted">
                   Opens on {parent.name}&apos;s phone · voice on
                 </span>
               </div>
+              <p className="mt-2.5 text-xs leading-relaxed text-muted">
+                <span className="font-medium text-ink/80">
+                  Watch Amma do it
+                </span>{" "}
+                plays the whole guide for you — including a wrong tap, a
+                renamed button, and the Telugu recovery line.
+              </p>
               <ul className="mt-5 space-y-2.5 text-sm">
                 <li className="flex items-start gap-2.5">
                   <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-teal-soft text-teal">
@@ -1056,6 +1186,19 @@ export default function ParentGuide({
                     <span className="inline-flex items-center gap-1 rounded-full bg-amber-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber">
                       <Sparkles className="h-2.5 w-2.5" /> UI changed
                     </span>
+                  )}
+                  {autoPlay && (
+                    <button
+                      type="button"
+                      onClick={() => setAutoPlay(false)}
+                      className="inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-cream transition hover:bg-ink/85"
+                    >
+                      <span className="relative flex h-1.5 w-1.5">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-teal opacity-70" />
+                        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-teal" />
+                      </span>
+                      Demo playing · Stop
+                    </button>
                   )}
                 </div>
                 <ProgressDots
@@ -1383,7 +1526,10 @@ export default function ParentGuide({
                   </button>
                   <button
                     type="button"
-                    onClick={resetLocalState}
+                    onClick={() => {
+                      resetLocalState();
+                      setAutoPlay(true);
+                    }}
                     className="inline-flex items-center gap-2 rounded-full border border-line bg-cream px-5 py-2.5 text-sm font-medium text-ink transition hover:border-teal/40"
                   >
                     <RotateCcw className="h-4 w-4" /> Watch again

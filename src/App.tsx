@@ -33,6 +33,7 @@ const NAV: Array<{
 export default function App() {
   const [view, setView] = useState<View>("home");
   const [procedureId, setProcedureId] = useState<Id<"procedures"> | null>(null);
+  const [autoStart, setAutoStart] = useState(false);
   const procedures = useQuery(api.procedures.list, {});
   const seedDemo = useMutation(api.seed.seedDemo);
   const [seeding, setSeeding] = useState(false);
@@ -60,18 +61,25 @@ export default function App() {
 
   const openProcedure = (id: Id<"procedures">) => {
     setProcedureId(id);
+    setAutoStart(false);
     setView("procedure");
   };
 
-  const openGuide = (id: Id<"procedures">) => {
+  const openGuide = (id: Id<"procedures">, auto = false) => {
     setProcedureId(id);
+    setAutoStart(auto);
     setView("guide");
   };
 
   const openLive = (id: Id<"procedures">) => {
     setProcedureId(id);
+    setAutoStart(false);
     setView("live");
   };
+
+  useEffect(() => {
+    if (view !== "guide") setAutoStart(false);
+  }, [view]);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -180,6 +188,7 @@ export default function App() {
             onOpenProcedure={openProcedure}
             onTeach={() => setView("capture")}
             onOpenGuide={openGuide}
+            onWatchDemo={(id) => openGuide(id, true)}
             onOpenLive={openLive}
           />
         )}
@@ -205,6 +214,7 @@ export default function App() {
             procedureId={procedureId}
             onPickProcedure={setProcedureId}
             onBack={() => setView("home")}
+            autoStart={autoStart}
           />
         )}
         {view === "live" && (
