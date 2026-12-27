@@ -5,7 +5,7 @@
 A kid records a 30-second demo of a phone task on an iPhone. Their parent gets a step-by-step guide on their Android phone in Telugu — and the guide recovers in real time when the interface changes.
 
 - **Live app:** <https://harsha-iiiv.github.io/teach-once/> (GitHub Pages, deployed from `main` by `.github/workflows/deploy.yml`)
-- **60-second demo video:** <https://harsha-iiiv.github.io/teach-once/demo.mp4> (also in [`public/demo.mp4`](public/demo.mp4))
+- **70-second demo video:** <https://harsha-iiiv.github.io/teach-once/demo.mp4> (also in [`public/demo.mp4`](public/demo.mp4)) — PhonePe demo, ChatGPT demo with drift recovery and a real AI-generated picture, and the live feed, with voiceover.
 - **Repo:** <https://github.com/harsha-iiiv/teach-once>
 - **Build log (Convex Build Break):** [`hackathon.md`](hackathon.md)
 - **Partner map:** [`docs/partners.md`](docs/partners.md)

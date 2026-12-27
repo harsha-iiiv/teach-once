@@ -45,6 +45,7 @@ What is in the repo today:
 | `8f51a7b` | Fix custom capture taps on the iPhone simulator and generic Android screens |
 | `24057d8` | Turn the iPhone simulator into a real interactive phone: App Store, ChatGPT, Google sign-in, Settings, Photos, WhatsApp, PhonePe |
 | `146e7e3` | Make the simulator's ChatGPT real: live LLM chat replies and real AI image generation stored in Convex |
+| `c72dc37` | Add the ChatGPT demo: Play Store and ChatGPT screens on Amma's Galaxy S24, seeded 10-step guide with live drift recovery, and a second hero demo |
 
 ### Session log
 
