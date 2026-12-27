@@ -59,6 +59,11 @@ export default function App() {
 
   const hasLiveSession = procedures?.some((p) => p.status === "sent") ?? false;
 
+  const goToView = (next: View) => {
+    if (next === "live") setProcedureId(null);
+    setView(next);
+  };
+
   const openProcedure = (id: Id<"procedures">) => {
     setProcedureId(id);
     setAutoStart(false);
@@ -126,7 +131,7 @@ export default function App() {
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => setView(item.id)}
+                    onClick={() => goToView(item.id)}
                     aria-current={active ? "page" : undefined}
                     className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition ${
                       active
@@ -159,7 +164,7 @@ export default function App() {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setView(item.id)}
+                  onClick={() => goToView(item.id)}
                   aria-current={active ? "page" : undefined}
                   className={`flex flex-col items-center gap-1 rounded-xl px-1 py-2 font-medium transition ${
                     active

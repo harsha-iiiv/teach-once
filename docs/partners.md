@@ -17,7 +17,7 @@ The Build Break build log with the same evidence lives in [`../hackathon.md`](..
 | **Anchor Browser** | **Wired, key-gated** — real `perform-web-task` call; key not set → graceful demo fallback; backend action only | `convex/integrations.ts` → `verifyProcedure`; `convex/procedures.ts` → `setVerifiedBy` |
 | **WorkOS** | **Wired, key-gated** — authorize URL + code exchange helpers; keys not set → `configured: false`; backend only | `convex/workos.ts` → `status`, `getAuthorizationUrl`, `authenticateWithCode` |
 | **Sentry** | **Wired, key-gated (backend)** — envelope sender in `reportError`; `SENTRY_DSN` not set → console fallback; frontend `@sentry/react` installed but not initialized | `convex/integrations.ts` → `reportError`; `package.json` → `@sentry/react` |
-| **Mastra** | **Wired, LLM-gated** — real `Agent` calls for generic procedures + recovery; deterministic fallback without an LLM key | `convex/agents.ts` → `extractProcedure`, `recoverStep`, `agentStatus`; `convex/procedureLogic.ts` → `buildDeterministicProcedure`, `buildDeterministicRecovery` |
+| **Mastra** | **Wired, LLM live** — real `Agent` calls for generic procedures + recovery through an OpenAI-compatible provider (`OPENAI_API_KEY` + `OPENAI_BASE_URL` + `MASTRA_MODEL`); deterministic fallback if the call fails | `convex/agents.ts` → `extractProcedure`, `recoverStep`, `agentStatus`; `convex/procedureLogic.ts` → `buildDeterministicProcedure`, `buildDeterministicRecovery` |
 | **Revyl** | **Metadata only** — `verifiedBy` label strings, no live Revyl run in the repo | `convex/integrations.ts` → `buildProcedure`; `convex/seed.ts` → `seedDemo`; `src/screens/ProcedureDetail.tsx` |
 | **Daytona** | **Not yet integrated** — no source references | — |
 | **InstaBox** | **Not yet integrated** — no source references | — |
@@ -29,7 +29,7 @@ Status legend:
 
 - **Live** — the product runs on it today.
 - **Wired, key-gated** — the source makes a real outbound API call when the env key is set and returns a clearly labelled fallback when it is not.
-- **Wired, LLM-gated** — real Mastra agent code that calls an LLM when a provider key is set, with a deterministic fallback otherwise.
+- **Wired, LLM live** — real Mastra agent code calling an OpenAI-compatible LLM (`OPENAI_API_KEY`, `OPENAI_BASE_URL`, `MASTRA_MODEL` set on the Convex deployment), with a deterministic fallback if the call fails.
 - **Metadata only** — the partner name appears only as a label or string.
 - **Not yet integrated** — no source references.
 
@@ -39,7 +39,7 @@ Convex actions read `process.env.*` from the **Convex deployment's** environment
 
 - Client-side config lives in `.env.local` (gitignored): `VITE_CONVEX_URL`, `VITE_CONVEX_SITE_URL`, `CONVEX_DEPLOYMENT`.
 - Server-side keys live in `.env.secrets` (gitignored) locally and must be set on the deployment with `npx convex env set <KEY> <value>` or in the Convex dashboard under **Settings → Environment Variables**.
-- `.env.secrets` currently contains names for `FIRECRAWL_API_KEY`, `SUPERMEMORY_API_KEY`, `PHOTON_PROJECT_ID`, `PHOTON_API_KEY`, `ASSEMBLYAI_API_KEY`, and `CONVEX_ACCESS_TOKEN` (plus the Convex deployment vars). Not set yet: `HEDRA_API_KEY`, `ANCHORBROWSER_API_KEY` / `ANCHOR_API_KEY`, `WORKOS_API_KEY` + `WORKOS_CLIENT_ID`, `SENTRY_DSN`, and any LLM key (`MASTRA_GATEWAY_API_KEY` / `OPENAI_API_KEY` / `ANTHROPIC_API_KEY`).
+- `.env.secrets` currently contains names for `FIRECRAWL_API_KEY`, `SUPERMEMORY_API_KEY`, `PHOTON_PROJECT_ID`, `PHOTON_API_KEY`, `ASSEMBLYAI_API_KEY`, and `CONVEX_ACCESS_TOKEN` (plus the Convex deployment vars). The Convex deployment also has `OPENAI_API_KEY`, `OPENAI_BASE_URL`, and `MASTRA_MODEL` set for Mastra. Not set yet: `HEDRA_API_KEY`, `ANCHORBROWSER_API_KEY` / `ANCHOR_API_KEY`, `WORKOS_API_KEY` + `WORKOS_CLIENT_ID`, `SENTRY_DSN`.
 - Never commit `.env.local` or `.env.secrets`; both are in `.gitignore`.
 
 ## Fast verification
@@ -60,7 +60,7 @@ Latest `node scripts/verify-partners.mjs` result: **7 PASS, 0 FAIL, 4 SKIP** —
 Latest deployed `/health` response:
 
 ```json
-{"ok":true,"service":"teach-once","partners":{"convex":true,"assemblyai":true,"firecrawl":true,"supermemory":true,"photon":true,"hedra":false,"anchor":false,"workos":false,"sentry":false,"mastra":true,"mastraLlm":false}}
+{"ok":true,"service":"teach-once","partners":{"convex":true,"assemblyai":true,"firecrawl":true,"supermemory":true,"photon":true,"hedra":false,"anchor":false,"workos":false,"sentry":false,"mastra":true,"mastraLlm":true}}
 ```
 
 ---
@@ -353,11 +353,12 @@ Without `SENTRY_DSN`: expect `{ reported: false, provider: "console" }` and a co
 | Variable | Purpose |
 | --- | --- |
 | `MASTRA_GATEWAY_API_KEY` | Use the Mastra gateway (`mastra/openai/gpt-6.2-sol`) |
-| `OPENAI_API_KEY` | Use OpenAI directly (`openai/gpt-6.2-sol`) |
+| `OPENAI_API_KEY` | OpenAI-compatible API key (`openai/gpt-6.2-sol`) |
+| `OPENAI_BASE_URL` | Base URL of the OpenAI-compatible provider (no `/v1` suffix) |
 | `ANTHROPIC_API_KEY` | Use Anthropic directly (`anthropic/claude-haiku-5-5`) |
 | `MASTRA_MODEL` | Optional model override |
 
-None of the LLM keys are set on the deployment yet (`/health` reports `mastra: true, mastraLlm: false`).
+The deployment has `OPENAI_API_KEY`, `OPENAI_BASE_URL`, and `MASTRA_MODEL=openai/gpt-6.2-sol` set (`/health` reports `mastra: true, mastraLlm: true`).
 
 **Where the code lives.**
 
@@ -370,14 +371,14 @@ None of the LLM keys are set on the deployment yet (`/health` reports `mastra: t
 **How to verify.**
 
 ```bash
-# Expect configured:false, model:null, fallback:"deterministic" without an LLM key
+# Expect configured:true, model:"openai/gpt-6.2-sol", llmProvider:"openai"
 npx convex run agents:agentStatus '{}'
 
 # Deterministic fallback for the hero flow
 npx convex run agents:extractProcedure '{"title":"Update phone software","description":"Keep Amma up to date","transcript":"Open Settings. Scroll down and tap General. Tap Software Update. Tap Download and Install, then wait for it to finish.","capturedSteps":[{"label":"Settings","screen":"home"},{"label":"General","screen":"settings"},{"label":"Software Update","screen":"general"},{"label":"Download and Install","screen":"software_update"}]}'
 ```
 
-**Real vs. fallback.** Real Mastra `Agent` calls with `zod` structured output when an LLM key is set. Fallback: deterministic procedure/recovery logic in `convex/procedureLogic.ts` (`provider: "deterministic"`). **Current state:** no LLM key is set, so the deterministic fallback is what runs today; the Mastra Node bundle deploys cleanly (`npx convex dev --once` → `Convex functions ready!`).
+**Real vs. fallback.** Real Mastra `Agent` calls with `zod` structured output through the OpenAI-compatible provider. Fallback: deterministic procedure/recovery logic in `convex/procedureLogic.ts` (`provider: "deterministic"`). **Current state:** the LLM is live — `integrations:buildProcedure` on a generic task returns `provider: "mastra"` with LLM-written steps and Telugu lines, and `integrations:recoverStep` returns `provider: "mastra"` with an LLM-written recovery message; hero/Wi-Fi/Photos flows stay deterministic by design.
 
 ---
 

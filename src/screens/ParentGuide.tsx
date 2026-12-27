@@ -638,7 +638,16 @@ export default function ParentGuide({
         const newLabel = result?.newLabel
           ? (findExactOrCloseMatch(result.newLabel, visible) ?? result.newLabel)
           : fallbackLabel;
-        if (newLabel === fallbackLabel) return;
+        if (newLabel === fallbackLabel) {
+          if (result?.message) {
+            setRecovery((current) =>
+              current && current.key === key
+                ? { ...current, message: result.message }
+                : current,
+            );
+          }
+          return;
+        }
         setRecovery({
           key,
           expectedLabel,

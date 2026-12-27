@@ -315,10 +315,14 @@ await run("Convex buildProcedure", async () => {
   });
   assert(generic?.procedureId, "generic buildProcedure returned no procedureId");
   assert(
-    generic.steps?.length === 3 &&
+    generic.steps?.length >= 3 &&
       generic.steps[1].targetLabel === "Bluetooth" &&
       generic.steps[1].voiceLineTe.includes("meeda tap cheyandi"),
     `generic steps mismatch: ${JSON.stringify(generic.steps)}`,
+  );
+  assert(
+    generic.provider === "mastra" || generic.provider === "deterministic",
+    `generic provider unexpected: ${generic.provider}`,
   );
 
   await convexMutation("procedures:remove", { procedureId: hero.procedureId });

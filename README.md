@@ -121,7 +121,7 @@ Teach Once is built for the Convex Build Break partner stack. Full details, env 
 | Anchor Browser | **Wired, key-gated** — real `perform-web-task` call; key not set → demo fallback; backend action only | `convex/integrations.ts` → `verifyProcedure` |
 | WorkOS | **Wired, key-gated** — authorize URL + code exchange helpers; keys not set → `configured: false`; backend only | `convex/workos.ts` → `status`, `getAuthorizationUrl`, `authenticateWithCode` |
 | Sentry | **Wired, key-gated (backend)** — envelope sender in `reportError`; `SENTRY_DSN` not set → console fallback; frontend `@sentry/react` installed but not initialized | `convex/integrations.ts` → `reportError`; `package.json` |
-| Mastra | **Wired, LLM-gated** — real `Agent` calls for generic procedures + recovery; deterministic fallback without an LLM key | `convex/agents.ts` → `extractProcedure`, `recoverStep`, `agentStatus`; `convex/procedureLogic.ts` |
+| Mastra | **Wired, LLM live** — real `Agent` calls for generic procedures + recovery through an OpenAI-compatible provider; deterministic fallback if the call fails | `convex/agents.ts` → `extractProcedure`, `recoverStep`, `agentStatus`; `convex/procedureLogic.ts` |
 | Revyl | **Metadata only** (`verifiedBy` labels) | `convex/integrations.ts` → `buildProcedure`; `convex/seed.ts` → `seedDemo` |
 | Daytona, InstaBox, treg, Entire, gitcafe | **Not yet integrated** | — |
 
@@ -178,7 +178,7 @@ Backend functions live in `convex/`. Push them with `npx convex dev` (dev deploy
 | `ANCHORBROWSER_API_KEY` or `ANCHOR_API_KEY` | Convex deployment env | Optional | `integrations.verifyProcedure` (not set yet) |
 | `WORKOS_API_KEY`, `WORKOS_CLIENT_ID` | Convex deployment env | Optional | `convex/workos.ts` auth helpers (not set yet) |
 | `SENTRY_DSN` | Convex deployment env | Optional | `integrations.reportError` (not set yet) |
-| `MASTRA_GATEWAY_API_KEY` / `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` | Convex deployment env | Optional | Mastra LLM provider for `convex/agents.ts` (none set yet → deterministic fallback) |
+| `OPENAI_API_KEY` / `OPENAI_BASE_URL` / `MASTRA_MODEL` | Convex deployment env | Optional | Mastra LLM provider for `convex/agents.ts` (set on the deployment; deterministic fallback if the call fails) |
 | `MASTRA_MODEL` | Convex deployment env | Optional | Override the Mastra model id |
 
 All partner keys are optional: every action returns a clearly labelled fallback (`provider: "demo"`, `"browser-speech"`, `"convex"`, `"console"`, or `"deterministic"`) when its key is missing, so the demo runs without them. Server-side keys are read by Convex actions from the **deployment's** environment (`npx convex env set KEY value` or the Convex dashboard), not from the Vite bundle. `.env.local` and `.env.secrets` are gitignored.

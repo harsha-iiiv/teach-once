@@ -199,7 +199,9 @@ export default function LiveProgress({
   const procedures = useQuery(api.procedures.list, {});
   const members = useQuery(api.members.list, {});
   const procedure =
-    procedures?.find((p) => p._id === procedureId) ?? procedures?.[0];
+    procedures?.find((p) => p._id === procedureId) ??
+    procedures?.find((p) => p.status === "sent") ??
+    procedures?.[0];
   const latest = useQuery(
     api.sessions.getLatest,
     procedure ? { procedureId: procedure._id } : "skip",
