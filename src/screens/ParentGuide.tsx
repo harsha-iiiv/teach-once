@@ -272,6 +272,7 @@ const WRONG_TAP_BY_SCREEN: Partial<Record<AndroidScreen, string>> = {
   phonepe: "Mobile recharge",
   phonepe_send: "Suresh",
   phonepe_confirm: "Change",
+  chatgpt_home: "Write a poem",
 };
 
 function AutoPilot({

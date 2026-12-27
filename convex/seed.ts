@@ -237,6 +237,139 @@ const PHONEPE_STEPS = [
   },
 ];
 
+const CHATGPT_STEPS = [
+  {
+    id: "open-play-store",
+    order: 0,
+    intent: "Open the Play Store",
+    title: "Open Play Store",
+    targetLabel: "Play Store",
+    targetDescription: "The colorful triangle icon on the Home screen",
+    screen: "home",
+    voiceLineEn: "Open the Play Store.",
+    voiceLineTe: "Play Store open cheyandi.",
+    fallbackLabels: ["Play Store", "Google Play", "Play Store app"],
+    status: "verified" as const,
+  },
+  {
+    id: "search-chatgpt",
+    order: 1,
+    intent: "Search the Play Store for ChatGPT",
+    title: "Tap Search",
+    targetLabel: "Search",
+    targetDescription: "The search bar at the top of the Play Store",
+    screen: "play_store",
+    voiceLineEn: "Tap Search and type ChatGPT.",
+    voiceLineTe: "Search meeda tap chesi, ChatGPT ani type cheyandi.",
+    fallbackLabels: ["Search", "Search apps", "Search apps & games"],
+    status: "verified" as const,
+  },
+  {
+    id: "pick-chatgpt",
+    order: 2,
+    intent: "Choose ChatGPT from the results",
+    title: "Tap ChatGPT",
+    targetLabel: "ChatGPT",
+    targetDescription: "The first result in the Play Store",
+    screen: "play_store_results",
+    voiceLineEn: "Tap ChatGPT.",
+    voiceLineTe: "ChatGPT meeda tap cheyandi.",
+    fallbackLabels: ["ChatGPT", "ChatGPT - OpenAI"],
+    status: "verified" as const,
+  },
+  {
+    id: "install-chatgpt",
+    order: 3,
+    intent: "Install ChatGPT",
+    title: "Tap Install",
+    targetLabel: "Install",
+    targetDescription: "The green Install button on the ChatGPT page",
+    screen: "play_store_detail",
+    voiceLineEn: "Tap Install and wait for it to finish.",
+    voiceLineTe: "Install meeda tap cheyandi, tarvata wait cheyandi.",
+    fallbackLabels: ["Install", "Get", "Update"],
+    status: "verified" as const,
+  },
+  {
+    id: "sign-in",
+    order: 4,
+    intent: "Sign in with Google",
+    title: "Tap Sign in with Google",
+    targetLabel: "Sign in with Google",
+    targetDescription: "The white button under the greeting",
+    screen: "chatgpt",
+    voiceLineEn: "Tap Sign in with Google.",
+    voiceLineTe: "Sign in with Google meeda tap cheyandi.",
+    fallbackLabels: ["Sign in with Google", "Continue with Google", "Log in"],
+    status: "verified" as const,
+  },
+  {
+    id: "pick-amma",
+    order: 5,
+    intent: "Choose Amma's Google account",
+    title: "Tap Amma",
+    targetLabel: "Amma",
+    targetDescription: "Amma's account in the Google list",
+    screen: "chatgpt_google",
+    voiceLineEn: "Tap your name, Amma.",
+    voiceLineTe: "Amma meeda tap cheyandi.",
+    fallbackLabels: ["Amma", "amma.reddy@gmail.com"],
+    status: "verified" as const,
+  },
+  {
+    id: "allow-access",
+    order: 6,
+    intent: "Allow ChatGPT to use the Google account",
+    title: "Tap Continue",
+    targetLabel: "Continue",
+    targetDescription: "The blue Continue button at the bottom",
+    screen: "chatgpt_consent",
+    voiceLineEn: "Tap Continue.",
+    voiceLineTe: "Continue meeda tap cheyandi.",
+    fallbackLabels: ["Continue", "Allow", "I agree"],
+    status: "verified" as const,
+  },
+  {
+    id: "generate-image",
+    order: 7,
+    intent: "Start creating an image",
+    title: "Tap Generate an image",
+    targetLabel: "Generate an image",
+    targetDescription: "The first blue suggestion chip under the greeting",
+    screen: "chatgpt_home",
+    voiceLineEn: "Tap Generate an image.",
+    voiceLineTe: "Generate an image meeda tap cheyandi.",
+    fallbackLabels: ["Create image", "Generate image", "Make an image"],
+    status: "verified" as const,
+  },
+  {
+    id: "tap-generate",
+    order: 8,
+    intent: "Create the picture",
+    title: "Tap Generate",
+    targetLabel: "Generate",
+    targetDescription: "The blue Generate button under the prompt",
+    screen: "chatgpt_prompt",
+    voiceLineEn: "Tap Generate and wait for the picture.",
+    voiceLineTe: "Generate meeda tap cheyandi, picture kosam wait cheyandi.",
+    fallbackLabels: ["Generate", "Create", "Go"],
+    status: "verified" as const,
+  },
+  {
+    id: "share-picture",
+    order: 9,
+    intent: "Share the picture with the family",
+    title: "Tap Share",
+    targetLabel: "Share",
+    targetDescription: "The blue Share button under the picture",
+    screen: "chatgpt_result",
+    voiceLineEn: "Tap Share to send it to the family.",
+    voiceLineTe: "Share meeda tap cheyandi.",
+    fallbackLabels: ["Share", "Send", "Share image"],
+    status: "verified" as const,
+  },
+];
+
 export const seedDemo = mutation({
   args: {},
   handler: async (ctx) => {
@@ -276,7 +409,8 @@ export const seedDemo = mutation({
     });
 
     // Inserted oldest first: procedures:list returns newest first, so the
-    // dashboard shows Video call → Send money → Connect to Wi-Fi → Update → Share.
+    // dashboard shows Video call → Make a picture with ChatGPT → Send money →
+    // Connect to Wi-Fi → Update → Share.
     const photoId = await ctx.db.insert("procedures", {
       familyId,
       title: "Share a photo",
@@ -352,6 +486,26 @@ export const seedDemo = mutation({
       verifiedBy: "Checked on Galaxy S24 emulator",
       createdAt: now - 3 * hour,
       updatedAt: now - 3 * hour,
+    });
+
+    await ctx.db.insert("procedures", {
+      familyId,
+      title: "Make a picture with ChatGPT",
+      description:
+        "Install ChatGPT from the Play Store, sign in with Google, and make a picture of a cat in space to share with the grandkids.",
+      createdBy: harshaId,
+      sourceDevice: "iPhone 15 Pro · iOS 18.2",
+      targetDevice: "Galaxy S24 · Android 15",
+      language: "Telugu",
+      status: "ready",
+      steps: CHATGPT_STEPS,
+      transcript:
+        "Open Play Store. Search for ChatGPT. Tap ChatGPT. Tap Install. Open ChatGPT. Sign in with Google. Choose Amma. Continue. Tap Generate an image. Tap Generate. Tap Share.",
+      officialDocUrl: "https://support.google.com/googleplay/answer/113412",
+      officialDocTitle: "Google Play Help · Download apps & games",
+      verifiedBy: "Checked on Galaxy S24 emulator",
+      createdAt: now - 4 * hour,
+      updatedAt: now - 4 * hour,
     });
 
     const whatsappId = await ctx.db.insert("procedures", {
@@ -584,6 +738,11 @@ export const seedDemo = mutation({
         kind: "preference",
         content:
           "Video calls grandchildren Aarav (8) and Ananya (5) in Hyderabad on WhatsApp every evening",
+      },
+      {
+        kind: "preference",
+        content:
+          "Wants to learn ChatGPT to make pictures for the grandkids; taps the biggest blue button and likes one short step at a time",
       },
     ];
     for (const memory of memories) {

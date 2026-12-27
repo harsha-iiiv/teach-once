@@ -13,6 +13,15 @@ export type AndroidScreen =
   | "phonepe"
   | "phonepe_send"
   | "phonepe_confirm"
+  | "play_store"
+  | "play_store_results"
+  | "play_store_detail"
+  | "chatgpt"
+  | "chatgpt_google"
+  | "chatgpt_consent"
+  | "chatgpt_home"
+  | "chatgpt_prompt"
+  | "chatgpt_result"
   | "generic";
 
 export const ANDROID_SCREEN_ORDER: AndroidScreen[] = [
@@ -30,6 +39,15 @@ export const ANDROID_SCREEN_ORDER: AndroidScreen[] = [
   "phonepe",
   "phonepe_send",
   "phonepe_confirm",
+  "play_store",
+  "play_store_results",
+  "play_store_detail",
+  "chatgpt",
+  "chatgpt_google",
+  "chatgpt_consent",
+  "chatgpt_home",
+  "chatgpt_prompt",
+  "chatgpt_result",
   "generic",
 ];
 
@@ -99,6 +117,15 @@ export const ANDROID_SCREEN_LABELS: Record<AndroidScreen, string[]> = {
   phonepe: ["Send money", "Mobile recharge", "Electricity bill", "UPI ID"],
   phonepe_send: ["Ravi Kumar (Milkman)", "Suresh", "Lakshmi", "Aarav"],
   phonepe_confirm: ["Pay ₹500", "Change"],
+  play_store: ["Search", "ChatGPT", "WhatsApp", "PhonePe", "Google"],
+  play_store_results: ["ChatGPT", "Search"],
+  play_store_detail: ["Install", "Share", "Add to wishlist"],
+  chatgpt: ["Sign in with Google", "Generate an image", "Write a poem", "Explain a photo"],
+  chatgpt_google: ["Amma", "Harsha", "Use another account"],
+  chatgpt_consent: ["Continue", "Cancel"],
+  chatgpt_home: ["Create image", "Write a poem", "Explain a photo", "Account: Amma"],
+  chatgpt_prompt: ["Generate", "A cat in space", "A golden retriever in the rain"],
+  chatgpt_result: ["Share", "Save to Photos", "Generate another"],
   generic: [
     "Search",
     "Get",
@@ -131,7 +158,15 @@ const SCREEN_ALIASES: Record<string, AndroidScreen> = {
   app: "generic",
   generic: "generic",
   app_store: "generic",
-  play_store: "generic",
+  play_store: "play_store",
+  play_store_results: "play_store_results",
+  play_store_detail: "play_store_detail",
+  chatgpt: "chatgpt",
+  chatgpt_google: "chatgpt_google",
+  chatgpt_consent: "chatgpt_consent",
+  chatgpt_home: "chatgpt_home",
+  chatgpt_prompt: "chatgpt_prompt",
+  chatgpt_result: "chatgpt_result",
   custom: "generic",
 };
 
@@ -297,7 +332,9 @@ export function isUpdateFlow(procedure: {
 }): boolean {
   return procedure.steps.some(
     (step) =>
-      /update|install/i.test(step.targetLabel) ||
+      /software update|system update|download (and|&) install/i.test(
+        step.targetLabel,
+      ) ||
       step.screen === "software_update" ||
       step.screen === "general",
   );

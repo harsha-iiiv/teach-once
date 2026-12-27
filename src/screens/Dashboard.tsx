@@ -156,6 +156,9 @@ export default function Dashboard({
     procedures.find((p) => p.status === "ready") ??
     procedures.find((p) => p.status === "sent") ??
     procedures[0];
+  const phonepeProcedure = procedures.find((p) =>
+    /send money/i.test(p.title),
+  );
   const liveProcedure = procedures.find((p) => p.status === "sent");
   const unreadCount = (notifications ?? []).filter((n) => !n.read).length;
   const memoryList = memories ?? [];
@@ -264,6 +267,16 @@ export default function Dashboard({
                   Watch the 30-second demo
                 </button>
               )}
+              {phonepeProcedure && phonepeProcedure._id !== featuredProcedure?._id && (
+                <button
+                  type="button"
+                  onClick={() => onWatchDemo(phonepeProcedure._id)}
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-teal/30 bg-teal-soft/60 px-5 py-3 text-sm font-semibold text-teal transition hover:bg-teal hover:text-white"
+                >
+                  <PlayCircle className="h-4 w-4" />
+                  Watch the PhonePe demo
+                </button>
+              )}
               {featuredProcedure && (
                 <button
                   type="button"
@@ -283,6 +296,17 @@ export default function Dashboard({
                 opens {parentName}&apos;s phone and plays “{featuredProcedure.title}”
                 for you — wrong tap, renamed button, Telugu recovery line and
                 all.
+                {phonepeProcedure &&
+                  phonepeProcedure._id !== featuredProcedure._id && (
+                    <>
+                      {" "}
+                      <span className="font-medium text-ink/80">
+                        Watch the PhonePe demo
+                      </span>{" "}
+                      plays “{phonepeProcedure.title}” — the milkman payment
+                      with a renamed payee.
+                    </>
+                  )}
               </p>
             )}
 
@@ -550,6 +574,14 @@ export default function Dashboard({
                     >
                       Open guide
                       <ArrowUpRight className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onWatchDemo(procedure._id)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-teal/30 bg-teal-soft/50 px-3.5 py-1.5 text-xs font-medium text-teal transition hover:bg-teal hover:text-white"
+                    >
+                      <PlayCircle className="h-3.5 w-3.5" />
+                      Watch demo
                     </button>
                     <button
                       type="button"

@@ -17,7 +17,7 @@ What is in the repo today:
   - **Family dashboard** (`src/screens/Dashboard.tsx`) — the Reddy family (Harsha · Teacher on iPhone 15 Pro · iOS 18.2; Amma · Learner on Galaxy S24 · Android 15 · One UI 7 · Telugu), the family's guides with mini step-graph bars, **Amma's memory** (supermemory-backed tiles from `members.memories`), and **Wins** (notifications, mark-read).
   - **Capture studio** (`src/screens/Capture.tsx`) — a live iPhone 15 Pro simulator (`src/components/IPhoneSettings.tsx`): record taps through Settings → General → Software Update → Download and Install (or **Use demo capture**), or tap through real app screens (App Store, ChatGPT, Google sign-in, Settings, Photos, WhatsApp, PhonePe). The ChatGPT app is live: `convex/simulator.ts` → `chat` calls the LLM for real replies and `generateImage` calls `gpt-image-2.5` and stores the generated picture in Convex storage. Narrate with browser speech recognition or upload/paste audio and **Transcribe** (AssemblyAI), then **Generate guide**.
   - **Procedure graph** (`src/screens/ProcedureDetail.tsx`) — steps with intent, target, English + Telugu voice lines, status badges (`verified` / `drifted` / `pending`), graph health, **Official reference** (Firecrawl), **Send to Amma** (Photon), **Generate video** (HEDRA), **Open parent guide**, **Live progress**.
-  - **Parent guide** (`src/screens/ParentGuide.tsx`) — Amma's Galaxy S24 simulator (`src/components/AndroidSettings.tsx`): **Start the guide**, Telugu voice lines (AssemblyAI TTS where supported, browser speech synthesis for Telugu), a glowing target ring, gentle wrong-tap nudges, **I'm stuck** Q&A, automatic UI drift recovery, and the **Amma did it 🎉** celebration.
+  - **Parent guide** (`src/screens/ParentGuide.tsx`) — Amma's Galaxy S24 simulator (`src/components/AndroidSettings.tsx`): **Start the guide**, Telugu voice lines (AssemblyAI TTS where supported, browser speech synthesis for Telugu), a glowing target ring, gentle wrong-tap nudges, **I'm stuck** Q&A, automatic UI drift recovery, and the **Amma did it 🎉** celebration. The Galaxy S24 simulator includes real app screens for Play Store (search, results, app details, Install), ChatGPT (sign-in, Google account chooser, consent, signed-in home, prompt, generated image, Share), WhatsApp, PhonePe, Settings, Photos, Wi-Fi and a generic fallback. The seeded **Make a picture with ChatGPT** guide plays as the featured auto-demo (10 steps, "Generate an image" → "Create image" drift recovery, real AI-generated cat-in-space picture); **Watch the PhonePe demo** plays **Send money safely**.
   - **Live progress** (`src/screens/LiveProgress.tsx`) — real-time session status, step checklist, event feed (`started`, `step_completed`, `wrong_tap`, `recovered`, `stuck`, `question`, `completed`), and memory panel.
 - **Convex backend** (`convex/`):
   - Schema with 7 tables — `families`, `members`, `procedures`, `sessions`, `sessionEvents`, `memories`, `notifications` (`convex/schema.ts`).
@@ -28,7 +28,7 @@ What is in the repo today:
   - Mastra agents (`convex/agents.ts` → `extractProcedure`, `recoverStep`, `agentStatus`) with deterministic fallback (`convex/procedureLogic.ts` → `buildDeterministicProcedure`, `buildDeterministicRecovery`, `applyMemoriesToSteps`, `officialDocForTask`, `fallbackLabelsFor`).
   - WorkOS auth helpers (`convex/workos.ts` → `status`, `getAuthorizationUrl`, `authenticateWithCode`).
   - HTTP router (`convex/http.ts` → `GET /health`, `POST /photon/webhook`, `GET /photon/webhook`).
-- **Pure helpers + tests** — `src/lib/capture.ts` (+ `src/lib/capture.test.ts`), `src/lib/guide.ts`, `src/lib/recovery.ts` (+ `src/lib/recovery.test.ts`).
+- **Pure helpers + tests** — `src/lib/capture.ts` (+ `src/lib/capture.test.ts`), `src/lib/guide.ts` (+ `src/lib/guide.test.ts`), `src/lib/simulator.ts` (+ `src/lib/simulator.test.ts`), `src/lib/recovery.ts` (+ `src/lib/recovery.test.ts`).
 - **QA scripts** — `scripts/smoke.mjs` (built `dist/index.html` + Convex `/health`), `scripts/verify-partners.mjs` (live partner checks), `tests/smoke.test.ts` (docs/config/partner evidence).
 - **Deploy workflow** — `.github/workflows/deploy.yml` builds with `VITE_CONVEX_URL` and publishes `dist/` to GitHub Pages.
 
@@ -42,6 +42,9 @@ What is in the repo today:
 | `88237d2` | Add GitHub Pages deployment workflow and relative base |
 | `08216be` | Commit generated Convex client types so CI builds |
 | `95cc954` | Build Teach Once: capture studio, Telugu parent guide with UI drift recovery, live dashboard, real partner integrations (5 Capy subagents in parallel) |
+| `8f51a7b` | Fix custom capture taps on the iPhone simulator and generic Android screens |
+| `24057d8` | Turn the iPhone simulator into a real interactive phone: App Store, ChatGPT, Google sign-in, Settings, Photos, WhatsApp, PhonePe |
+| `146e7e3` | Make the simulator's ChatGPT real: live LLM chat replies and real AI image generation stored in Convex |
 
 ### Session log
 

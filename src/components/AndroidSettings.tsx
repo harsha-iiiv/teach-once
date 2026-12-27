@@ -20,6 +20,7 @@ import {
   Lock,
   Mail,
   MapPin,
+  Menu,
   MessageCircle,
   MessageSquare,
   Mic,
@@ -28,6 +29,7 @@ import {
   Pencil,
   Phone,
   Play,
+  Plus,
   RefreshCw,
   Search,
   Send,
@@ -36,6 +38,7 @@ import {
   ShieldCheck,
   Smartphone,
   Sparkles,
+  Star,
   Sun,
   Trash2,
   Users,
@@ -45,6 +48,7 @@ import {
   Wifi,
 } from "lucide-react";
 import { labelsMatch, type AndroidScreen } from "../lib/guide";
+import chatgptCat from "../assets/chatgpt-cat.jpg";
 
 export type AndroidSettingsProps = {
   screen: AndroidScreen;
@@ -1430,6 +1434,658 @@ function PhonePeConfirmScreen({
   );
 }
 
+function ChatGptLogo({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M12 3.4a4.3 4.3 0 0 1 4.1 3.1 4.3 4.3 0 0 1 3.4 5.5 4.3 4.3 0 0 1-2.6 6 4.3 4.3 0 0 1-7 1.6 4.3 4.3 0 0 1-5.3-3 4.3 4.3 0 0 1 1.4-6.3A4.3 4.3 0 0 1 12 3.4Z" />
+      <path d="M12 8.1v7.8M8.6 10.1l6.8 3.8M15.4 10.1l-6.8 3.8" />
+    </svg>
+  );
+}
+
+function GoogleG({ className = "h-3.5 w-3.5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8l4-3.1Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9Z"
+      />
+    </svg>
+  );
+}
+
+const PLAY_STORE_APPS = [
+  {
+    name: "ChatGPT",
+    sub: "OpenAI · Contains ads · In-app purchases",
+    icon: "🤖",
+    bg: "bg-[#10a37f]",
+  },
+  {
+    name: "WhatsApp",
+    sub: "Meta · Free",
+    icon: "💬",
+    bg: "bg-[#25d366]",
+  },
+  {
+    name: "PhonePe",
+    sub: "PhonePe · Free",
+    icon: "पे",
+    bg: "bg-[#5f259f]",
+  },
+  {
+    name: "Google",
+    sub: "Google LLC · Free",
+    icon: "🔍",
+    bg: "bg-white",
+  },
+];
+
+function PlayStoreScreen({ onTap, highlight, disabled }: ScreenProps) {
+  return (
+    <div className="flex h-full flex-col bg-white">
+      <div className="flex items-center gap-2 px-3 pb-2 pt-2.5">
+        <PlayStoreIcon />
+        <span className="text-[17px] font-semibold tracking-tight text-[#1c1b1f]">
+          Google Play
+        </span>
+        <span className="ml-auto grid h-7 w-7 place-items-center rounded-full bg-[#f1f3f4] text-[#5f6368]">
+          <MoreVertical className="h-4 w-4" aria-hidden="true" />
+        </span>
+      </div>
+      <div className="px-3 pb-2">
+        <TapTarget
+          label="Search"
+          onTap={onTap}
+          highlight={highlight}
+          disabled={disabled}
+          className="flex w-full items-center gap-2 rounded-full bg-[#f1f3f4] px-3.5 py-2.5"
+        >
+          <Search className="h-4 w-4 text-[#5f6368]" aria-hidden="true" />
+          <span className="text-[12px] text-[#5f6368]">
+            Search apps &amp; games
+          </span>
+        </TapTarget>
+      </div>
+      <div className="flex gap-2 px-3 pb-2 text-[10.5px] font-medium">
+        <span className="rounded-full bg-[#e8f0fe] px-3 py-1 text-[#1967d2]">
+          For you
+        </span>
+        <span className="px-2 py-1 text-[#5f6368]">Top charts</span>
+        <span className="px-2 py-1 text-[#5f6368]">Kids</span>
+      </div>
+      <div className="flex-1 overflow-hidden px-3">
+        <p className="px-1 pb-1.5 text-[10px] font-semibold uppercase tracking-wide text-[#5f6368]">
+          Suggested for you
+        </p>
+        <div className="space-y-0.5">
+          {PLAY_STORE_APPS.map((app) => (
+            <div key={app.name} className="flex items-center gap-3 px-1 py-2">
+              <span
+                className={`grid h-11 w-11 shrink-0 place-items-center rounded-[14px] text-lg shadow-sm ${app.bg}`}
+              >
+                {app.icon}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[12.5px] font-medium text-[#1c1b1f]">
+                  {app.name}
+                </span>
+                <span className="block truncate text-[10px] text-[#5f6368]">
+                  {app.sub}
+                </span>
+              </span>
+              <span className="text-[10px] font-semibold text-[#01875f]">
+                Free
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="flex items-center justify-around border-t border-[#ececf0] px-2 py-2 text-[9px] font-medium text-[#5f6368]">
+        <span className="flex flex-col items-center gap-0.5 text-[#01875f]">
+          <Play className="h-4 w-4" aria-hidden="true" />
+          Games
+        </span>
+        <span className="flex flex-col items-center gap-0.5">
+          <Sparkles className="h-4 w-4" aria-hidden="true" />
+          Apps
+        </span>
+        <span className="flex flex-col items-center gap-0.5">
+          <Search className="h-4 w-4" aria-hidden="true" />
+          Search
+        </span>
+        <span className="flex flex-col items-center gap-0.5">
+          <Folder className="h-4 w-4" aria-hidden="true" />
+          Books
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function PlayStoreResultsScreen({ onTap, highlight, disabled }: ScreenProps) {
+  return (
+    <div className="flex h-full flex-col bg-white">
+      <div className="flex items-center gap-2 px-3 pb-2 pt-2.5">
+        <ChevronLeft className="h-5 w-5 text-[#1c1b1f]" aria-hidden="true" />
+        <div className="flex flex-1 items-center gap-2 rounded-full bg-[#f1f3f4] px-3 py-2">
+          <Search className="h-3.5 w-3.5 text-[#5f6368]" aria-hidden="true" />
+          <span className="text-[12px] text-[#1c1b1f]">ChatGPT</span>
+        </div>
+      </div>
+      <div className="flex-1 overflow-hidden px-3 pt-1">
+        <TapTarget
+          label="ChatGPT"
+          onTap={onTap}
+          highlight={highlight}
+          disabled={disabled}
+          className="flex w-full items-center gap-3 rounded-2xl px-1 py-2.5"
+        >
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[15px] bg-[#10a37f] text-white shadow-sm">
+            <ChatGptLogo className="h-6 w-6" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[13px] font-semibold text-[#1c1b1f]">
+              ChatGPT
+            </span>
+            <span className="block truncate text-[10px] text-[#5f6368]">
+              OpenAI · Contains ads · In-app purchases
+            </span>
+            <span className="mt-0.5 flex items-center gap-1 text-[9.5px] text-[#5f6368]">
+              4.8 <Star className="h-2.5 w-2.5 fill-[#5f6368]" aria-hidden="true" />
+              · 2.1M reviews · 10M+ downloads
+            </span>
+          </span>
+          <span className="rounded-full bg-[#01875f] px-3 py-1 text-[10px] font-semibold text-white">
+            Free
+          </span>
+        </TapTarget>
+        <div className="mt-2 border-t border-[#ececf0] pt-2">
+          <p className="px-1 text-[10px] font-semibold uppercase tracking-wide text-[#5f6368]">
+            People also search for
+          </p>
+          <div className="mt-1.5 flex flex-wrap gap-1.5 px-1">
+            {["ChatGPT Go", "AI chat", "Gemini", "Claude"].map((term) => (
+              <span
+                key={term}
+                className="rounded-full bg-[#f1f3f4] px-2.5 py-1 text-[10px] text-[#5f6368]"
+              >
+                {term}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PlayStoreDetailScreen({ onTap, highlight, disabled }: ScreenProps) {
+  return (
+    <div className="flex h-full flex-col bg-white">
+      <div className="flex items-center gap-2 px-3 pb-1 pt-2.5">
+        <ChevronLeft className="h-5 w-5 text-[#1c1b1f]" aria-hidden="true" />
+        <span className="text-[12px] font-medium text-[#5f6368]">
+          App details
+        </span>
+      </div>
+      <div className="flex-1 overflow-hidden px-3 pt-1">
+        <div className="flex items-center gap-3">
+          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-[18px] bg-[#10a37f] text-white shadow-sm">
+            <ChatGptLogo className="h-7 w-7" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[16px] font-semibold text-[#1c1b1f]">
+              ChatGPT
+            </p>
+            <p className="text-[10.5px] font-medium text-[#01875f]">OpenAI</p>
+            <p className="text-[9.5px] text-[#5f6368]">
+              Contains ads · In-app purchases
+            </p>
+          </div>
+        </div>
+        <div className="mt-3 flex items-center justify-around rounded-2xl bg-[#f8f9fa] px-2 py-2.5 text-center">
+          <div>
+            <p className="flex items-center justify-center gap-0.5 text-[11px] font-semibold text-[#1c1b1f]">
+              4.8 <Star className="h-2.5 w-2.5 fill-[#1c1b1f]" aria-hidden="true" />
+            </p>
+            <p className="text-[8.5px] text-[#5f6368]">2.1M reviews</p>
+          </div>
+          <div className="h-6 w-px bg-[#e0e0e0]" />
+          <div>
+            <p className="text-[11px] font-semibold text-[#1c1b1f]">10M+</p>
+            <p className="text-[8.5px] text-[#5f6368]">Downloads</p>
+          </div>
+          <div className="h-6 w-px bg-[#e0e0e0]" />
+          <div>
+            <p className="text-[11px] font-semibold text-[#1c1b1f]">3+</p>
+            <p className="text-[8.5px] text-[#5f6368]">Rated for 3+</p>
+          </div>
+        </div>
+        <TapTarget
+          label="Install"
+          onTap={onTap}
+          highlight={highlight}
+          disabled={disabled}
+          className="mt-3 flex w-full items-center justify-center rounded-full bg-[#01875f] px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm"
+        >
+          Install
+        </TapTarget>
+        <div className="mt-3 flex items-center justify-around text-[9px] text-[#5f6368]">
+          <span className="flex items-center gap-1">
+            <Share2 className="h-3.5 w-3.5" aria-hidden="true" /> Share
+          </span>
+          <span className="flex items-center gap-1">
+            <Heart className="h-3.5 w-3.5" aria-hidden="true" /> Add to wishlist
+          </span>
+        </div>
+        <div className="mt-3 flex gap-2 overflow-hidden">
+          {["🐱", "📝", "🌍"].map((emoji) => (
+            <div
+              key={emoji}
+              className="grid h-24 w-16 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#e8f0fe] to-[#fce8e6] text-[22px]"
+            >
+              {emoji}
+            </div>
+          ))}
+        </div>
+        <p className="mt-3 text-[10px] font-semibold text-[#1c1b1f]">
+          About this app
+        </p>
+        <p className="mt-1 text-[10px] leading-relaxed text-[#5f6368]">
+          ChatGPT helps you write, learn, brainstorm and create images. Ask
+          anything in your own words.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function ChatGptScreen({ onTap, highlight, disabled }: ScreenProps) {
+  return (
+    <div className="flex h-full flex-col bg-white">
+      <div className="flex items-center gap-2 px-3 pb-2 pt-2.5">
+        <Menu className="h-5 w-5 text-[#1c1b1f]" aria-hidden="true" />
+        <span className="text-[16px] font-semibold tracking-tight text-[#1c1b1f]">
+          ChatGPT
+        </span>
+        <span className="ml-auto grid h-7 w-7 place-items-center rounded-full bg-[#10a37f] text-white">
+          <ChatGptLogo className="h-4 w-4" />
+        </span>
+      </div>
+      <div className="flex-1 space-y-3 overflow-hidden px-3 pt-2">
+        <div className="max-w-[88%] rounded-2xl rounded-tl-sm bg-[#f4f4f5] px-3 py-2.5 text-[12px] leading-snug text-[#1c1b1f]">
+          Hi Amma! What would you like to do today?
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {["Generate an image", "Write a poem", "Explain a photo"].map(
+            (chip) => (
+              <span
+                key={chip}
+                className="rounded-full border border-[#10a37f]/30 bg-[#10a37f]/5 px-3 py-1.5 text-[11px] font-medium text-[#0e7a5f]"
+              >
+                {chip}
+              </span>
+            ),
+          )}
+        </div>
+        <TapTarget
+          label="Sign in with Google"
+          onTap={onTap}
+          highlight={highlight}
+          disabled={disabled}
+          className="flex w-full items-center justify-center gap-2 rounded-full border border-[#dadce0] bg-white px-4 py-2.5 text-[12px] font-medium text-[#1c1b1f] shadow-sm"
+        >
+          <GoogleG /> Sign in with Google
+        </TapTarget>
+        <p className="text-center text-[9px] text-[#8a8a90]">
+          Sign in to save your chats and pictures.
+        </p>
+      </div>
+      <div className="flex items-center gap-2 px-3 pb-3">
+        <div className="flex flex-1 items-center gap-2 rounded-full bg-[#f4f4f5] px-3 py-2 text-[10.5px] text-[#8a8a90]">
+          <span className="flex-1">Message ChatGPT…</span>
+          <Mic className="h-3.5 w-3.5" aria-hidden="true" />
+        </div>
+        <span className="grid h-9 w-9 place-items-center rounded-full bg-[#10a37f] text-white">
+          <Send className="h-4 w-4" aria-hidden="true" />
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function ChatGptGoogleScreen({ onTap, highlight, disabled }: ScreenProps) {
+  const accounts = [
+    {
+      label: "Amma",
+      sub: "amma.reddy@gmail.com",
+      initial: "A",
+      bg: "bg-[#f59e0b]",
+    },
+    {
+      label: "Harsha",
+      sub: "harsha.reddy@gmail.com",
+      initial: "H",
+      bg: "bg-[#0f766e]",
+    },
+  ];
+  return (
+    <div className="flex h-full flex-col bg-white">
+      <div className="flex flex-col items-center gap-1.5 px-4 pb-3 pt-5">
+        <GoogleG className="h-7 w-7" />
+        <p className="text-[15px] font-medium text-[#1c1b1f]">
+          Sign in with Google
+        </p>
+        <p className="text-[10.5px] text-[#5f6368]">
+          Choose an account to continue to ChatGPT
+        </p>
+      </div>
+      <div className="flex-1 overflow-hidden px-3">
+        <div className="overflow-hidden rounded-2xl border border-[#ececf0]">
+          {accounts.map((account, index) => (
+            <TapTarget
+              key={account.label}
+              label={account.label}
+              onTap={onTap}
+              highlight={highlight}
+              disabled={disabled}
+              className={`flex w-full items-center gap-3 px-3 py-3 ${
+                index === 0 ? "border-b border-[#ececf0]" : ""
+              }`}
+            >
+              <span
+                className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-[13px] font-semibold text-white ${account.bg}`}
+              >
+                {account.initial}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[12.5px] font-medium text-[#1c1b1f]">
+                  {account.label}
+                </span>
+                <span className="block truncate text-[10px] text-[#5f6368]">
+                  {account.sub}
+                </span>
+              </span>
+              <ChevronRight
+                className="h-4 w-4 text-[#b0b0b6]"
+                aria-hidden="true"
+              />
+            </TapTarget>
+          ))}
+          <TapTarget
+            label="Use another account"
+            onTap={onTap}
+            highlight={highlight}
+            disabled={disabled}
+            className="flex w-full items-center gap-3 border-t border-[#ececf0] px-3 py-3"
+          >
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#f1f3f4] text-[#5f6368]">
+              <Plus className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <span className="text-[12.5px] font-medium text-[#1c1b1f]">
+              Use another account
+            </span>
+          </TapTarget>
+        </div>
+        <p className="mt-3 px-2 text-[9px] leading-relaxed text-[#5f6368]">
+          To continue, Google will share your name, email address and profile
+          picture with ChatGPT.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function ChatGptConsentScreen({ onTap, highlight, disabled }: ScreenProps) {
+  return (
+    <div className="flex h-full flex-col bg-white">
+      <div className="flex flex-col items-center gap-1.5 px-4 pb-2 pt-5">
+        <GoogleG className="h-7 w-7" />
+        <p className="text-[15px] font-medium text-[#1c1b1f]">
+          Continue to ChatGPT
+        </p>
+      </div>
+      <div className="flex-1 px-4 pt-2">
+        <div className="flex items-center gap-2.5 rounded-2xl border border-[#ececf0] px-3 py-2.5">
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-[#f59e0b] text-[12px] font-semibold text-white">
+            A
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[12px] font-medium text-[#1c1b1f]">
+              Amma
+            </span>
+            <span className="block truncate text-[10px] text-[#5f6368]">
+              amma.reddy@gmail.com
+            </span>
+          </span>
+        </div>
+        <p className="mt-4 text-[11px] leading-relaxed text-[#5f6368]">
+          ChatGPT will receive your name, email address and profile picture.
+        </p>
+        <div className="mt-4 flex flex-col gap-2">
+          <TapTarget
+            label="Continue"
+            onTap={onTap}
+            highlight={highlight}
+            disabled={disabled}
+            className="flex w-full items-center justify-center rounded-full bg-[#1a73e8] px-4 py-2.5 text-[12.5px] font-semibold text-white shadow-sm"
+          >
+            Continue
+          </TapTarget>
+          <TapTarget
+            label="Cancel"
+            onTap={onTap}
+            highlight={highlight}
+            disabled={disabled}
+            className="flex w-full items-center justify-center rounded-full px-4 py-2.5 text-[12px] font-medium text-[#1a73e8]"
+          >
+            Cancel
+          </TapTarget>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ChatGptHomeScreen({ onTap, highlight, disabled }: ScreenProps) {
+  return (
+    <div className="flex h-full flex-col bg-white">
+      <div className="flex items-center gap-2 px-3 pb-2 pt-2.5">
+        <Menu className="h-5 w-5 text-[#1c1b1f]" aria-hidden="true" />
+        <span className="text-[16px] font-semibold tracking-tight text-[#1c1b1f]">
+          ChatGPT
+        </span>
+        <span className="ml-auto flex items-center gap-1 rounded-full bg-[#e6f4ef] px-2 py-1 text-[9px] font-medium text-[#0e7a5f]">
+          <span className="grid h-4 w-4 place-items-center rounded-full bg-[#f59e0b] text-[8px] font-bold text-white">
+            A
+          </span>
+          Amma
+        </span>
+      </div>
+      <div className="flex-1 space-y-3 overflow-hidden px-3 pt-2">
+        <div className="max-w-[88%] rounded-2xl rounded-tl-sm bg-[#f4f4f5] px-3 py-2.5 text-[12px] leading-snug text-[#1c1b1f]">
+          Hi Amma! What would you like to do today?
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {["Create image", "Write a poem", "Explain a photo"].map((chip) => (
+            <TapTarget
+              key={chip}
+              label={chip}
+              onTap={onTap}
+              highlight={highlight}
+              disabled={disabled}
+              className="rounded-full border border-[#10a37f]/30 bg-[#10a37f]/5 px-3 py-1.5 text-[11px] font-medium text-[#0e7a5f]"
+            >
+              {chip}
+            </TapTarget>
+          ))}
+        </div>
+        <TapTarget
+          label="Account: Amma"
+          onTap={onTap}
+          highlight={highlight}
+          disabled={disabled}
+          className="flex w-full items-center gap-2.5 rounded-2xl border border-[#ececf0] px-3 py-2.5"
+        >
+          <span className="grid h-7 w-7 place-items-center rounded-full bg-[#f59e0b] text-[11px] font-semibold text-white">
+            A
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[11.5px] font-medium text-[#1c1b1f]">
+              Account: Amma
+            </span>
+            <span className="block truncate text-[9.5px] text-[#5f6368]">
+              Signed in with Google
+            </span>
+          </span>
+          <Check className="h-4 w-4 text-[#10a37f]" aria-hidden="true" />
+        </TapTarget>
+      </div>
+      <div className="flex items-center gap-2 px-3 pb-3">
+        <div className="flex flex-1 items-center gap-2 rounded-full bg-[#f4f4f5] px-3 py-2 text-[10.5px] text-[#8a8a90]">
+          <span className="flex-1">Message ChatGPT…</span>
+          <Mic className="h-3.5 w-3.5" aria-hidden="true" />
+        </div>
+        <span className="grid h-9 w-9 place-items-center rounded-full bg-[#10a37f] text-white">
+          <Send className="h-4 w-4" aria-hidden="true" />
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function ChatGptPromptScreen({ onTap, highlight, disabled }: ScreenProps) {
+  return (
+    <div className="flex h-full flex-col bg-white">
+      <div className="flex items-center gap-2 px-3 pb-2 pt-2.5">
+        <ChevronLeft className="h-5 w-5 text-[#1c1b1f]" aria-hidden="true" />
+        <span className="text-[15px] font-semibold text-[#1c1b1f]">
+          Generate an image
+        </span>
+      </div>
+      <div className="flex-1 space-y-3 overflow-hidden px-3 pt-2">
+        <div className="max-w-[88%] rounded-2xl rounded-tl-sm bg-[#f4f4f5] px-3 py-2.5 text-[12px] leading-snug text-[#1c1b1f]">
+          Describe the image you want to create.
+        </div>
+        <div className="rounded-2xl border border-[#10a37f]/40 bg-white px-3 py-2.5 shadow-sm">
+          <p className="text-[9px] font-semibold uppercase tracking-wide text-[#8a8a90]">
+            Your prompt
+          </p>
+          <p className="mt-1 text-[12.5px] font-medium text-[#1c1b1f]">
+            a cat in space
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {["A cat in space", "A golden retriever in the rain"].map((chip) => (
+            <span
+              key={chip}
+              className="rounded-full border border-[#10a37f]/30 bg-[#10a37f]/5 px-3 py-1.5 text-[11px] font-medium text-[#0e7a5f]"
+            >
+              {chip}
+            </span>
+          ))}
+        </div>
+        <TapTarget
+          label="Generate"
+          onTap={onTap}
+          highlight={highlight}
+          disabled={disabled}
+          className="flex w-full items-center justify-center gap-1.5 rounded-full bg-[#10a37f] px-4 py-2.5 text-[12.5px] font-semibold text-white shadow-sm"
+        >
+          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Generate
+        </TapTarget>
+      </div>
+    </div>
+  );
+}
+
+function ChatGptResultScreen({
+  onTap,
+  highlight,
+  disabled,
+  completed,
+}: ScreenProps) {
+  return (
+    <div className="flex h-full flex-col bg-white">
+      <div className="flex items-center gap-2 px-3 pb-2 pt-2.5">
+        <ChevronLeft className="h-5 w-5 text-[#1c1b1f]" aria-hidden="true" />
+        <span className="text-[15px] font-semibold text-[#1c1b1f]">
+          Your image
+        </span>
+      </div>
+      <div className="flex-1 space-y-2.5 overflow-hidden px-3 pt-1">
+        <div className="overflow-hidden rounded-2xl border border-[#ececf0] bg-white shadow-sm">
+          <img
+            src={chatgptCat}
+            alt="A cat in space"
+            className="h-[190px] w-full object-cover"
+          />
+          <p className="px-3 py-2 text-[11px] font-medium text-[#1c1b1f]">
+            a cat in space
+          </p>
+        </div>
+        {completed && (
+          <div className="flex items-center gap-2 rounded-2xl bg-[#e6f4ef] px-3 py-2 text-[10.5px] font-medium text-[#0e7a5f]">
+            <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            Shared to WhatsApp · Reddy Family Group
+          </div>
+        )}
+        <TapTarget
+          label="Share"
+          onTap={onTap}
+          highlight={highlight}
+          disabled={disabled}
+          className="flex w-full items-center justify-center gap-1.5 rounded-full bg-[#10a37f] px-4 py-2.5 text-[12.5px] font-semibold text-white shadow-sm"
+        >
+          <Share2 className="h-3.5 w-3.5" aria-hidden="true" /> Share
+        </TapTarget>
+        <div className="flex gap-2">
+          <TapTarget
+            label="Save to Photos"
+            onTap={onTap}
+            highlight={highlight}
+            disabled={disabled}
+            className="flex flex-1 items-center justify-center rounded-full border border-[#dadce0] bg-white px-3 py-2 text-[11px] font-medium text-[#1c1b1f]"
+          >
+            Save to Photos
+          </TapTarget>
+          <TapTarget
+            label="Generate another"
+            onTap={onTap}
+            highlight={highlight}
+            disabled={disabled}
+            className="flex flex-1 items-center justify-center rounded-full border border-[#dadce0] bg-white px-3 py-2 text-[11px] font-medium text-[#1c1b1f]"
+          >
+            Generate another
+          </TapTarget>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const GENERIC_ACTIONS = [
   "Search",
   "Get",
@@ -1558,6 +2214,15 @@ export default function AndroidSettings({
       {screen === "phonepe" && <PhonePeScreen {...ctx} />}
       {screen === "phonepe_send" && <PhonePeSendScreen {...ctx} />}
       {screen === "phonepe_confirm" && <PhonePeConfirmScreen {...ctx} />}
+      {screen === "play_store" && <PlayStoreScreen {...ctx} />}
+      {screen === "play_store_results" && <PlayStoreResultsScreen {...ctx} />}
+      {screen === "play_store_detail" && <PlayStoreDetailScreen {...ctx} />}
+      {screen === "chatgpt" && <ChatGptScreen {...ctx} />}
+      {screen === "chatgpt_google" && <ChatGptGoogleScreen {...ctx} />}
+      {screen === "chatgpt_consent" && <ChatGptConsentScreen {...ctx} />}
+      {screen === "chatgpt_home" && <ChatGptHomeScreen {...ctx} />}
+      {screen === "chatgpt_prompt" && <ChatGptPromptScreen {...ctx} />}
+      {screen === "chatgpt_result" && <ChatGptResultScreen {...ctx} />}
       {screen === "generic" && <GenericAppScreen {...ctx} />}
     </div>
   );
