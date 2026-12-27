@@ -81,7 +81,7 @@ const WIFI_STEPS = [
     voiceLineEn: "Tap Wi-Fi.",
     voiceLineTe: "Wi-Fi meeda tap cheyandi.",
     fallbackLabels: ["Wi-Fi", "Wifi", "Connections"],
-    status: "pending" as const,
+    status: "verified" as const,
   },
   {
     id: "pick-network",
@@ -94,7 +94,7 @@ const WIFI_STEPS = [
     voiceLineEn: "Tap ReddyHome and wait for the tick.",
     voiceLineTe: "ReddyHome meeda tap cheyandi.",
     fallbackLabels: ["ReddyHome"],
-    status: "pending" as const,
+    status: "verified" as const,
   },
 ];
 
@@ -140,6 +140,103 @@ const PHOTO_STEPS = [
   },
 ];
 
+const WHATSAPP_STEPS = [
+  {
+    id: "open-whatsapp",
+    order: 0,
+    intent: "Open the WhatsApp app",
+    title: "Open WhatsApp",
+    targetLabel: "WhatsApp",
+    targetDescription: "The green chat-bubble icon on the home screen",
+    screen: "home",
+    voiceLineEn: "Open WhatsApp.",
+    voiceLineTe: "WhatsApp open cheyandi.",
+    fallbackLabels: ["WhatsApp", "Chat"],
+    status: "verified" as const,
+  },
+  {
+    id: "open-family-chat",
+    order: 1,
+    intent: "Open the family group chat",
+    title: "Open Reddy Family",
+    targetLabel: "Reddy Family Group",
+    targetDescription: "The family group at the top of the chat list",
+    screen: "whatsapp",
+    voiceLineEn: "Tap Reddy Family.",
+    voiceLineTe: "Reddy Family meeda tap cheyandi.",
+    fallbackLabels: ["Reddy Family Group", "Reddy Family"],
+    status: "drifted" as const,
+  },
+  {
+    id: "start-video-call",
+    order: 2,
+    intent: "Start a video call with the grandkids",
+    title: "Tap Video call",
+    targetLabel: "Video call",
+    targetDescription: "The video camera icon at the top right of the chat",
+    screen: "whatsapp_chat",
+    voiceLineEn: "Tap the video camera at the top right.",
+    voiceLineTe: "Pai kudi vaipu unna video camera meeda tap cheyandi.",
+    fallbackLabels: ["Video call", "Video"],
+    status: "verified" as const,
+  },
+];
+
+const PHONEPE_STEPS = [
+  {
+    id: "open-phonepe",
+    order: 0,
+    intent: "Open the PhonePe app",
+    title: "Open PhonePe",
+    targetLabel: "PhonePe",
+    targetDescription: "The purple PhonePe icon on the home screen",
+    screen: "home",
+    voiceLineEn: "Open PhonePe.",
+    voiceLineTe: "PhonePe open cheyandi.",
+    fallbackLabels: ["PhonePe", "Phone Pe"],
+    status: "verified" as const,
+  },
+  {
+    id: "tap-send-money",
+    order: 1,
+    intent: "Start a new payment",
+    title: "Tap Send money",
+    targetLabel: "Send money",
+    targetDescription: "The first purple button under the balance",
+    screen: "phonepe",
+    voiceLineEn: "Tap Send money.",
+    voiceLineTe: "Send money meeda tap cheyandi.",
+    fallbackLabels: ["Send money", "Send Money", "Pay"],
+    status: "verified" as const,
+  },
+  {
+    id: "pick-ravi",
+    order: 2,
+    intent: "Choose the milkman from saved contacts",
+    title: "Tap Ravi Kumar",
+    targetLabel: "Ravi Kumar",
+    targetDescription: "Ravi Kumar in the saved contacts list",
+    screen: "phonepe_send",
+    voiceLineEn: "Tap Ravi Kumar.",
+    voiceLineTe: "Ravi Kumar meeda tap cheyandi.",
+    fallbackLabels: ["Ravi Kumar (Milkman)", "Ravi Kumar"],
+    status: "verified" as const,
+  },
+  {
+    id: "confirm-pay",
+    order: 3,
+    intent: "Check the name and amount, then pay",
+    title: "Tap Pay ₹500",
+    targetLabel: "Pay ₹500",
+    targetDescription: "The purple Pay button at the bottom",
+    screen: "phonepe_confirm",
+    voiceLineEn: "Check the name and amount, then tap Pay 500.",
+    voiceLineTe: "Peru mariyu amount check chesi, Pay 500 meeda tap cheyandi.",
+    fallbackLabels: ["Pay ₹500", "Pay 500", "Pay"],
+    status: "verified" as const,
+  },
+];
+
 export const seedDemo = mutation({
   args: {},
   handler: async (ctx) => {
@@ -149,6 +246,8 @@ export const seedDemo = mutation({
     }
 
     const now = Date.now();
+    const minute = 1000 * 60;
+    const hour = minute * 60;
     const familyId = await ctx.db.insert("families", {
       name: "The Reddys",
       createdAt: now,
@@ -176,6 +275,27 @@ export const seedDemo = mutation({
       supermemoryTag: "amma",
     });
 
+    // Inserted oldest first: procedures:list returns newest first, so the
+    // dashboard shows Video call → Send money → Connect to Wi-Fi → Update → Share.
+    const photoId = await ctx.db.insert("procedures", {
+      familyId,
+      title: "Share a photo",
+      description: "Send a photo from the gallery to the family WhatsApp group.",
+      createdBy: harshaId,
+      sourceDevice: "iPhone 15 Pro · iOS 18.2",
+      targetDevice: "Galaxy S24 · Android 15",
+      language: "Telugu",
+      status: "completed",
+      steps: PHOTO_STEPS,
+      transcript:
+        "Open Photos. Tap the photo you want to share. Tap Share, then choose WhatsApp.",
+      officialDocUrl: "https://support.google.com/photos/answer/9292998",
+      officialDocTitle: "Google Photos Help · Share photos",
+      verifiedBy: "Revyl agent · Galaxy S24 emulator",
+      createdAt: now - 72 * hour,
+      updatedAt: now - 20 * hour,
+    });
+
     const updateId = await ctx.db.insert("procedures", {
       familyId,
       title: "Update phone software",
@@ -192,11 +312,11 @@ export const seedDemo = mutation({
       officialDocUrl: "https://support.apple.com/en-us/108958",
       officialDocTitle: "Apple Support · Update your iPhone",
       verifiedBy: "Revyl agent · iPhone 15 Pro simulator",
-      createdAt: now - 1000 * 60 * 60 * 26,
-      updatedAt: now - 1000 * 60 * 60 * 2,
+      createdAt: now - 26 * hour,
+      updatedAt: now - 2 * hour,
     });
 
-    await ctx.db.insert("procedures", {
+    const wifiId = await ctx.db.insert("procedures", {
       familyId,
       title: "Connect to Wi-Fi",
       description: "Join the ReddyHome network when Amma visits.",
@@ -204,48 +324,225 @@ export const seedDemo = mutation({
       sourceDevice: "iPhone 15 Pro · iOS 18.2",
       targetDevice: "Galaxy S24 · Android 15",
       language: "Telugu",
-      status: "draft",
+      status: "completed",
       steps: WIFI_STEPS,
       transcript: "Open Settings. Tap Wi-Fi. Tap ReddyHome and wait for the tick.",
-      createdAt: now - 1000 * 60 * 60 * 5,
-      updatedAt: now - 1000 * 60 * 60 * 5,
+      officialDocUrl: "https://support.google.com/android/answer/9075847",
+      officialDocTitle: "Android Help · Connect to Wi-Fi",
+      verifiedBy: "Revyl agent · Galaxy S24 emulator",
+      createdAt: now - 8 * hour,
+      updatedAt: now - 6 * hour,
     });
 
-    const photoId = await ctx.db.insert("procedures", {
+    const phonepeId = await ctx.db.insert("procedures", {
       familyId,
-      title: "Share a photo",
-      description: "Send a photo from the gallery to the family WhatsApp group.",
+      title: "Send money safely",
+      description:
+        "Pay the milkman Ravi Kumar ₹500 on PhonePe — with a name-and-amount check before paying.",
       createdBy: harshaId,
       sourceDevice: "iPhone 15 Pro · iOS 18.2",
       targetDevice: "Galaxy S24 · Android 15",
       language: "Telugu",
-      status: "completed",
-      steps: PHOTO_STEPS,
+      status: "ready",
+      steps: PHONEPE_STEPS,
       transcript:
-        "Open Photos. Tap the photo you want to share. Tap Share, then choose WhatsApp.",
-      officialDocUrl: "https://support.google.com/photos/answer/9292998",
-      officialDocTitle: "Google Photos Help · Share photos",
+        "Open PhonePe. Tap Send money. Tap Ravi Kumar. Check the name and amount, then tap Pay 500.",
+      officialDocUrl: "https://www.phonepe.com/support/",
+      officialDocTitle: "PhonePe Support · Send money",
       verifiedBy: "Revyl agent · Galaxy S24 emulator",
-      createdAt: now - 1000 * 60 * 60 * 72,
-      updatedAt: now - 1000 * 60 * 60 * 20,
+      createdAt: now - 3 * hour,
+      updatedAt: now - 3 * hour,
     });
 
+    const whatsappId = await ctx.db.insert("procedures", {
+      familyId,
+      title: "Video call the grandkids",
+      description:
+        "Start a video call with Aarav and Ananya on WhatsApp — no phone call to Harsha needed.",
+      createdBy: harshaId,
+      sourceDevice: "iPhone 15 Pro · iOS 18.2",
+      targetDevice: "Galaxy S24 · Android 15",
+      language: "Telugu",
+      status: "sent",
+      steps: WHATSAPP_STEPS,
+      transcript:
+        "Open WhatsApp. Tap Reddy Family. Tap the video camera at the top right to start a video call with the grandkids.",
+      officialDocUrl: "https://faq.whatsapp.com/",
+      officialDocTitle: "WhatsApp Help Center · Video calls",
+      verifiedBy: "Revyl agent · Galaxy S24 emulator",
+      createdAt: now - 12 * minute,
+      updatedAt: now - 2 * minute,
+    });
+
+    // Share a photo — completed win with one wrong tap on Delete.
     const photoSessionId = await ctx.db.insert("sessions", {
       procedureId: photoId,
       parentId: ammaId,
       status: "completed",
       currentStep: 3,
-      startedAt: now - 1000 * 60 * 60 * 21,
-      completedAt: now - 1000 * 60 * 60 * 20,
+      startedAt: now - 21 * hour,
+      completedAt: now - 20 * hour,
     });
+    const photoEvents = [
+      {
+        type: "started" as const,
+        stepIndex: 0,
+        message: "Guide opened on Amma's phone.",
+        at: now - 21 * hour,
+      },
+      {
+        type: "step_completed" as const,
+        stepIndex: 0,
+        message: "Step 1 done: Open Photos",
+        at: now - 21 * hour + 38 * 1000,
+      },
+      {
+        type: "step_completed" as const,
+        stepIndex: 1,
+        message: "Step 2 done: Tap a photo",
+        at: now - 21 * hour + 95 * 1000,
+      },
+      {
+        type: "wrong_tap" as const,
+        stepIndex: 2,
+        message: "Tapped “Delete” — gentle correction shown.",
+        at: now - 21 * hour + 140 * 1000,
+      },
+      {
+        type: "step_completed" as const,
+        stepIndex: 2,
+        message: "Step 3 done: Tap Share",
+        at: now - 21 * hour + 200 * 1000,
+      },
+      {
+        type: "completed" as const,
+        stepIndex: 3,
+        message: "Amma finished Share a photo in 4 min 12 s.",
+        at: now - 20 * hour,
+      },
+    ];
+    for (const event of photoEvents) {
+      await ctx.db.insert("sessionEvents", {
+        sessionId: photoSessionId,
+        type: event.type,
+        stepIndex: event.stepIndex,
+        message: event.message,
+        createdAt: event.at,
+      });
+    }
 
-    await ctx.db.insert("sessionEvents", {
-      sessionId: photoSessionId,
-      type: "completed",
-      stepIndex: 3,
-      message: "Amma finished Share a photo in 4 min 12 s.",
-      createdAt: now - 1000 * 60 * 60 * 20,
+    // Connect to Wi-Fi — completed after tapping Bluetooth by mistake.
+    const wifiSessionId = await ctx.db.insert("sessions", {
+      procedureId: wifiId,
+      parentId: ammaId,
+      status: "completed",
+      currentStep: 3,
+      startedAt: now - 6 * hour - 3 * minute,
+      completedAt: now - 6 * hour,
     });
+    const wifiEvents = [
+      {
+        type: "started" as const,
+        stepIndex: 0,
+        message: "Guide opened on Amma's phone.",
+        at: now - 6 * hour - 3 * minute,
+      },
+      {
+        type: "step_completed" as const,
+        stepIndex: 0,
+        message: "Step 1 done: Open Settings",
+        at: now - 6 * hour - 2 * minute - 30 * 1000,
+      },
+      {
+        type: "wrong_tap" as const,
+        stepIndex: 1,
+        message: "Tapped “Bluetooth” — gentle correction shown.",
+        at: now - 6 * hour - 2 * minute,
+      },
+      {
+        type: "step_completed" as const,
+        stepIndex: 1,
+        message: "Step 2 done: Tap Wi-Fi",
+        at: now - 6 * hour - 90 * 1000,
+      },
+      {
+        type: "step_completed" as const,
+        stepIndex: 2,
+        message: "Step 3 done: Tap your home network",
+        at: now - 6 * hour - 20 * 1000,
+      },
+      {
+        type: "completed" as const,
+        stepIndex: 3,
+        message: "Amma finished Connect to Wi-Fi in 3 min 08 s.",
+        at: now - 6 * hour,
+      },
+    ];
+    for (const event of wifiEvents) {
+      await ctx.db.insert("sessionEvents", {
+        sessionId: wifiSessionId,
+        type: event.type,
+        stepIndex: event.stepIndex,
+        message: event.message,
+        createdAt: event.at,
+      });
+    }
+
+    // Video call the grandkids — live right now, on step 3 of 3.
+    const whatsappSessionId = await ctx.db.insert("sessions", {
+      procedureId: whatsappId,
+      parentId: ammaId,
+      status: "in_progress",
+      currentStep: 2,
+      startedAt: now - 4 * minute,
+    });
+    const whatsappEvents = [
+      {
+        type: "started" as const,
+        stepIndex: 0,
+        message: "Guide opened on Amma's phone.",
+        at: now - 4 * minute,
+      },
+      {
+        type: "step_completed" as const,
+        stepIndex: 0,
+        message: "Step 1 done: Open WhatsApp",
+        at: now - 3 * minute - 20 * 1000,
+      },
+      {
+        type: "wrong_tap" as const,
+        stepIndex: 1,
+        message: "Tapped “Aarav & Ananya” — gentle correction shown.",
+        at: now - 3 * minute,
+      },
+      {
+        type: "stuck" as const,
+        stepIndex: 1,
+        message: "Amma asked: “Where is the family group?”",
+        at: now - 2 * minute - 40 * 1000,
+      },
+      {
+        type: "recovered" as const,
+        stepIndex: 1,
+        message: "The button moved — it's now under Reddy Family Group.",
+        at: now - 2 * minute - 20 * 1000,
+      },
+      {
+        type: "step_completed" as const,
+        stepIndex: 1,
+        message: "Step 2 done: Open Reddy Family",
+        at: now - 2 * minute,
+      },
+    ];
+    for (const event of whatsappEvents) {
+      await ctx.db.insert("sessionEvents", {
+        sessionId: whatsappSessionId,
+        type: event.type,
+        stepIndex: event.stepIndex,
+        message: event.message,
+        createdAt: event.at,
+      });
+    }
 
     const memories: Array<{
       kind: "device" | "language" | "struggle" | "preference";
@@ -268,24 +565,66 @@ export const seedDemo = mutation({
         kind: "preference",
         content: "Prefers voice guidance over reading; likes short sentences",
       },
+      {
+        kind: "preference",
+        content:
+          "Uses reading glasses — finds large icons and buttons faster than small text",
+      },
+      {
+        kind: "struggle",
+        content:
+          "Gets nervous when a screen looks different from what she practised; reassure her first, then point to the green ring",
+      },
+      {
+        kind: "preference",
+        content:
+          "Pays milkman Ravi Kumar ₹500 on the 1st of every month on PhonePe; always checks the payee name and amount before paying",
+      },
+      {
+        kind: "preference",
+        content:
+          "Video calls grandchildren Aarav (8) and Ananya (5) in Hyderabad on WhatsApp every evening",
+      },
     ];
     for (const memory of memories) {
       await ctx.db.insert("memories", {
         memberId: ammaId,
         kind: memory.kind,
         content: memory.content,
-        createdAt: now - 1000 * 60 * 60 * 48,
+        createdAt: now - 48 * hour,
       });
     }
 
-    await ctx.db.insert("notifications", {
-      familyId,
-      memberId: harshaId,
-      title: "Amma did it 🎉",
-      body: "She shared a photo to the family group without calling you.",
-      read: true,
-      createdAt: now - 1000 * 60 * 60 * 20,
-    });
+    const notifications = [
+      {
+        title: "Amma did it 🎉",
+        body: "She shared a photo to the family group without calling you.",
+        read: true,
+        at: now - 20 * hour,
+      },
+      {
+        title: "Amma did it 🎉",
+        body: "She connected to ReddyHome Wi-Fi all by herself — one wrong tap, then recovered.",
+        read: false,
+        at: now - 6 * hour,
+      },
+      {
+        title: "Amma did it 🎉",
+        body: "She connected her Bluetooth earbuds all by herself — no phone call needed.",
+        read: true,
+        at: now - 72 * hour,
+      },
+    ];
+    for (const notification of notifications) {
+      await ctx.db.insert("notifications", {
+        familyId,
+        memberId: harshaId,
+        title: notification.title,
+        body: notification.body,
+        read: notification.read,
+        createdAt: notification.at,
+      });
+    }
 
     return familyId;
   },

@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import {
   ArrowDown,
+  BadgeCheck,
   Battery,
   Bluetooth,
   Calculator,
@@ -14,18 +15,22 @@ import {
   Download,
   Folder,
   Heart,
+  IndianRupee,
   Info,
   Lock,
   Mail,
   MapPin,
   MessageCircle,
   MessageSquare,
+  Mic,
+  MoreVertical,
   Music,
   Pencil,
   Phone,
   Play,
   RefreshCw,
   Search,
+  Send,
   Settings,
   Share2,
   ShieldCheck,
@@ -34,6 +39,7 @@ import {
   Sun,
   Trash2,
   Users,
+  Video,
   Volume2,
   Wallet,
   Wifi,
@@ -189,6 +195,13 @@ const HOME_APPS: HomeApp[] = [
   { label: "Music", bg: "bg-[#ec4899]", icon: <Music className="h-5 w-5 text-white" /> },
   { label: "Weather", bg: "bg-[#0ea5e9]", icon: <CloudSun className="h-5 w-5 text-white" /> },
   { label: "Wallet", bg: "bg-[#4f46e5]", icon: <Wallet className="h-5 w-5 text-white" /> },
+  {
+    label: "PhonePe",
+    bg: "bg-[#5f259f]",
+    icon: (
+      <span className="text-[13px] font-black leading-none text-white">पे</span>
+    ),
+  },
 ];
 
 const DOCK_APPS: HomeApp[] = [
@@ -945,6 +958,477 @@ function PhotoDetailScreen({
   );
 }
 
+const WHATSAPP_CHATS = [
+  {
+    label: "Reddy Family Group",
+    sub: "Harsha: Amma, try video calling the kids!",
+    time: "10:42",
+    avatar: "👨‍👩‍👧‍👦",
+    bg: "bg-[#dcfce7]",
+    unread: 2,
+  },
+  {
+    label: "Aarav & Ananya",
+    sub: "Aarav: Hi Ammamma! 👋",
+    time: "Yesterday",
+    avatar: "🧒",
+    bg: "bg-[#fef3c7]",
+    unread: 0,
+  },
+  {
+    label: "Ravi Kumar (Milkman)",
+    sub: "Bill sent · ₹500 for December",
+    time: "Yesterday",
+    avatar: "🥛",
+    bg: "bg-[#e0f2fe]",
+    unread: 0,
+  },
+  {
+    label: "Reddy Society Group",
+    sub: "Secretary: Water supply tomorrow",
+    time: "Mon",
+    avatar: "🏢",
+    bg: "bg-[#ede9fe]",
+    unread: 0,
+  },
+];
+
+function WhatsAppScreen({ onTap, highlight, disabled }: ScreenProps) {
+  return (
+    <div className="flex h-full flex-col bg-white">
+      <div className="flex items-center gap-2 bg-[#075e54] px-3 pb-2.5 pt-2.5 text-white">
+        <span className="text-[19px] font-bold tracking-tight">WhatsApp</span>
+        <span className="ml-auto flex items-center gap-3">
+          <Search className="h-4 w-4" aria-hidden="true" />
+          <MoreVertical className="h-4 w-4" aria-hidden="true" />
+        </span>
+      </div>
+      <div className="px-3 py-2">
+        <div className="flex items-center gap-2 rounded-full bg-[#f0f2f5] px-3 py-1.5 text-[10.5px] text-[#667781]">
+          <Search className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Search chats</span>
+        </div>
+      </div>
+      <div className="flex-1 overflow-hidden">
+        {WHATSAPP_CHATS.map((chat, index) => (
+          <TapTarget
+            key={chat.label}
+            label={chat.label}
+            onTap={onTap}
+            highlight={highlight}
+            disabled={disabled}
+            className={`flex w-full items-center gap-2.5 px-3 py-2.5 ${
+              index === WHATSAPP_CHATS.length - 1
+                ? ""
+                : "border-b border-[#f0f2f5]"
+            }`}
+          >
+            <span
+              className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-lg ${chat.bg}`}
+            >
+              {chat.avatar}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center justify-between gap-2">
+                <span className="truncate text-[12.5px] font-semibold text-[#111b21]">
+                  {chat.label}
+                </span>
+                <span className="shrink-0 text-[9px] text-[#667781]">
+                  {chat.time}
+                </span>
+              </span>
+              <span className="mt-0.5 flex items-center justify-between gap-2">
+                <span className="truncate text-[10.5px] text-[#667781]">
+                  {chat.sub}
+                </span>
+                {chat.unread > 0 && (
+                  <span className="grid h-4 min-w-4 shrink-0 place-items-center rounded-full bg-[#25d366] px-1 text-[8.5px] font-bold text-white">
+                    {chat.unread}
+                  </span>
+                )}
+              </span>
+            </span>
+          </TapTarget>
+        ))}
+      </div>
+      <div className="flex items-center justify-around border-t border-[#f0f2f5] px-2 py-2 text-[9px] font-medium text-[#667781]">
+        <span className="flex flex-col items-center gap-0.5 text-[#075e54]">
+          <MessageCircle className="h-4 w-4" aria-hidden="true" />
+          Chats
+        </span>
+        <span className="flex flex-col items-center gap-0.5">
+          <Users className="h-4 w-4" aria-hidden="true" />
+          Status
+        </span>
+        <span className="flex flex-col items-center gap-0.5">
+          <Phone className="h-4 w-4" aria-hidden="true" />
+          Calls
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function WhatsAppChatScreen({
+  onTap,
+  highlight,
+  disabled,
+  completed,
+}: ScreenProps) {
+  return (
+    <div className="flex h-full flex-col bg-[#efeae2]">
+      <div className="flex items-center gap-2 bg-[#075e54] px-2.5 py-2 text-white">
+        <ChevronLeft className="h-5 w-5 shrink-0" aria-hidden="true" />
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#dcfce7] text-base">
+          👨‍👩‍👧‍👦
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[12.5px] font-semibold leading-tight">
+            Reddy Family Group
+          </span>
+          <span className="block truncate text-[9px] text-white/75">
+            Harsha, Amma, Nanna +3
+          </span>
+        </span>
+        <TapTarget
+          label="Video call"
+          onTap={onTap}
+          highlight={highlight}
+          disabled={disabled}
+          className="grid h-8 w-8 shrink-0 place-items-center rounded-full"
+        >
+          <Video className="h-4.5 w-4.5 text-white" aria-hidden="true" />
+        </TapTarget>
+        <TapTarget
+          label="Voice call"
+          onTap={onTap}
+          highlight={highlight}
+          disabled={disabled}
+          className="grid h-8 w-8 shrink-0 place-items-center rounded-full"
+        >
+          <Phone className="h-4 w-4 text-white" aria-hidden="true" />
+        </TapTarget>
+        <MoreVertical className="h-4 w-4 shrink-0 text-white" aria-hidden="true" />
+      </div>
+
+      {completed && (
+        <div className="flex items-center gap-2 bg-[#dcfce7] px-3 py-2 text-[10.5px] font-medium text-[#166534]">
+          <Video className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          Video call started — Aarav &amp; Ananya are joining…
+        </div>
+      )}
+
+      <div className="flex-1 space-y-2 overflow-hidden px-3 py-3">
+        <p className="mx-auto w-fit rounded-full bg-[#e2e8f0] px-2.5 py-0.5 text-[8.5px] font-medium text-[#475569]">
+          Today
+        </p>
+        <div className="ml-auto max-w-[82%] rounded-2xl rounded-tr-sm bg-[#d9fdd3] px-3 py-2 shadow-sm">
+          <p className="text-[11px] leading-snug text-[#111b21]">
+            Amma, try video calling the kids! Tap the video camera at the top
+            right.
+          </p>
+          <p className="mt-0.5 text-right text-[8px] text-[#667781]">
+            10:42 ✓✓
+          </p>
+        </div>
+        <div className="max-w-[78%] rounded-2xl rounded-tl-sm bg-white px-3 py-2 shadow-sm">
+          <p className="text-[11px] leading-snug text-[#111b21]">
+            OK beta 👍
+          </p>
+          <p className="mt-0.5 text-right text-[8px] text-[#667781]">10:43</p>
+        </div>
+        <div className="max-w-[78%] rounded-2xl rounded-tl-sm bg-white px-3 py-2 shadow-sm">
+          <p className="text-[11px] leading-snug text-[#111b21]">
+            Hi Ammamma! 👋 We are ready!
+          </p>
+          <p className="mt-0.5 text-right text-[8px] text-[#667781]">10:44</p>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2 px-2.5 pb-3">
+        <div className="flex flex-1 items-center gap-2 rounded-full bg-white px-3 py-2 shadow-sm">
+          <span className="flex-1 text-[10.5px] text-[#667781]">Message</span>
+          <Mic className="h-3.5 w-3.5 text-[#667781]" aria-hidden="true" />
+        </div>
+        <span className="grid h-9 w-9 place-items-center rounded-full bg-[#25d366] text-white shadow-sm">
+          <Send className="h-4 w-4" aria-hidden="true" />
+        </span>
+      </div>
+    </div>
+  );
+}
+
+const PHONEPE_ACTIONS = [
+  { label: "Send money", icon: <Send className="h-4 w-4" /> },
+  { label: "Mobile recharge", icon: <Smartphone className="h-4 w-4" /> },
+  { label: "Electricity bill", icon: <Wallet className="h-4 w-4" /> },
+  { label: "UPI ID", icon: <BadgeCheck className="h-4 w-4" /> },
+];
+
+function PhonePeScreen({ onTap, highlight, disabled }: ScreenProps) {
+  return (
+    <div className="flex h-full flex-col bg-[#f5f3ff]">
+      <div className="bg-[#5f259f] px-3 pb-8 pt-2.5 text-white">
+        <div className="flex items-center gap-2">
+          <span className="grid h-7 w-7 place-items-center rounded-full bg-white/20 text-[11px] font-bold">
+            A
+          </span>
+          <span className="text-[12.5px] font-semibold">Hi Amma 👋</span>
+          <span className="ml-auto text-[15px] font-black tracking-tight">
+            PhonePe
+          </span>
+        </div>
+      </div>
+      <div className="-mt-6 px-3">
+        <div className="rounded-2xl bg-white p-3 shadow-sm">
+          <p className="text-[9px] font-semibold uppercase tracking-wide text-[#7a7a80]">
+            PhonePe Wallet · Reddy Home UPI
+          </p>
+          <p className="mt-1 flex items-baseline gap-1 text-[22px] font-bold leading-none text-[#1c1b1f]">
+            <IndianRupee className="h-4 w-4" aria-hidden="true" />
+            2,450
+            <span className="text-[11px] font-medium text-[#7a7a80]">.00</span>
+          </p>
+        </div>
+      </div>
+      <div className="mt-3 grid grid-cols-4 gap-2 px-3">
+        {PHONEPE_ACTIONS.map((action) => (
+          <TapTarget
+            key={action.label}
+            label={action.label}
+            onTap={onTap}
+            highlight={highlight}
+            disabled={disabled}
+            className="flex flex-col items-center gap-1 rounded-2xl bg-white px-1 py-2.5 shadow-sm"
+          >
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-[#ede9fe] text-[#5f259f]">
+              {action.icon}
+            </span>
+            <span className="text-center text-[8.5px] font-medium leading-tight text-[#1c1b1f]">
+              {action.label}
+            </span>
+          </TapTarget>
+        ))}
+      </div>
+      <div className="mt-3 flex-1 px-3">
+        <p className="px-1 pb-1.5 text-[9.5px] font-semibold uppercase tracking-wide text-[#8a8a90]">
+          Recent payments
+        </p>
+        <div className="rounded-2xl bg-white shadow-sm">
+          <div className="flex items-center gap-2.5 border-b border-[#ececf0] px-3 py-2.5">
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-[#dcfce7] text-[11px] font-bold text-[#166534]">
+              R
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[11.5px] font-medium text-[#1c1b1f]">
+                Ravi Kumar (Milkman)
+              </span>
+              <span className="block text-[9px] text-[#7a7a80]">
+                1 Dec · Milk
+              </span>
+            </span>
+            <span className="text-[11.5px] font-semibold text-[#1c1b1f]">
+              −₹500
+            </span>
+          </div>
+          <div className="flex items-center gap-2.5 px-3 py-2.5">
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-[#fef3c7] text-[11px] font-bold text-[#92400e]">
+              M
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[11.5px] font-medium text-[#1c1b1f]">
+                More Supermarket
+              </span>
+              <span className="block text-[9px] text-[#7a7a80]">
+                24 Dec · Groceries
+              </span>
+            </span>
+            <span className="text-[11.5px] font-semibold text-[#1c1b1f]">
+              −₹1,240
+            </span>
+          </div>
+        </div>
+        <p className="mt-2.5 flex items-start gap-1.5 rounded-xl bg-[#ede9fe] px-2.5 py-2 text-[9px] leading-relaxed text-[#4c1d95]">
+          <ShieldCheck className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
+          PhonePe never asks for your PIN over a call. Check the name before
+          you pay.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+const PHONEPE_CONTACTS = [
+  {
+    label: "Ravi Kumar (Milkman)",
+    sub: "PhonePe · Saved contact",
+    initial: "R",
+    bg: "bg-[#dcfce7] text-[#166534]",
+  },
+  {
+    label: "Suresh",
+    sub: "PhonePe",
+    initial: "S",
+    bg: "bg-[#e0f2fe] text-[#075985]",
+  },
+  {
+    label: "Lakshmi",
+    sub: "PhonePe",
+    initial: "L",
+    bg: "bg-[#fce7f3] text-[#9d174d]",
+  },
+  {
+    label: "Aarav",
+    sub: "PhonePe",
+    initial: "A",
+    bg: "bg-[#fef3c7] text-[#92400e]",
+  },
+];
+
+function PhonePeSendScreen({ onTap, highlight, disabled }: ScreenProps) {
+  return (
+    <div className="flex h-full flex-col bg-[#f5f3ff]">
+      <div className="flex items-center gap-1.5 bg-white px-3 pb-2 pt-2.5">
+        <ChevronLeft className="h-5 w-5 text-[#1c1b1f]" aria-hidden="true" />
+        <h1 className="text-[16px] font-bold tracking-tight text-[#1c1b1f]">
+          Send money to
+        </h1>
+      </div>
+      <div className="px-3 pb-2">
+        <div className="flex items-center gap-2 rounded-full bg-white px-3 py-2 text-[10.5px] text-[#7a7a80] shadow-sm">
+          <Search className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Enter name or UPI ID</span>
+        </div>
+      </div>
+      <div className="flex-1 px-3">
+        <p className="px-1 pb-1.5 pt-1 text-[9.5px] font-semibold uppercase tracking-wide text-[#8a8a90]">
+          Saved contacts
+        </p>
+        <div className="rounded-2xl bg-white shadow-sm">
+          {PHONEPE_CONTACTS.map((contact, index) => (
+            <TapTarget
+              key={contact.label}
+              label={contact.label}
+              onTap={onTap}
+              highlight={highlight}
+              disabled={disabled}
+              className={`flex w-full items-center gap-2.5 px-3 py-2.5 ${
+                index === 0 ? "rounded-t-2xl" : ""
+              } ${index === PHONEPE_CONTACTS.length - 1 ? "rounded-b-2xl" : ""} ${
+                index === PHONEPE_CONTACTS.length - 1
+                  ? ""
+                  : "border-b border-[#ececf0]"
+              }`}
+            >
+              <span
+                className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-[11px] font-bold ${contact.bg}`}
+              >
+                {contact.initial}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[12px] font-medium text-[#1c1b1f]">
+                  {contact.label}
+                </span>
+                <span className="block truncate text-[9.5px] text-[#7a7a80]">
+                  {contact.sub}
+                </span>
+              </span>
+              <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#b0b0b6]" />
+            </TapTarget>
+          ))}
+        </div>
+        <p className="mt-2.5 flex items-start gap-1.5 rounded-xl bg-[#ede9fe] px-2.5 py-2 text-[9px] leading-relaxed text-[#4c1d95]">
+          <ShieldCheck className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
+          Always check the full name before sending money.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function PhonePeConfirmScreen({
+  onTap,
+  highlight,
+  disabled,
+  completed,
+}: ScreenProps) {
+  return (
+    <div className="flex h-full flex-col bg-[#f5f3ff]">
+      <div className="flex items-center gap-1.5 bg-white px-3 pb-2 pt-2.5">
+        <ChevronLeft className="h-5 w-5 text-[#1c1b1f]" aria-hidden="true" />
+        <h1 className="text-[16px] font-bold tracking-tight text-[#1c1b1f]">
+          Paying
+        </h1>
+      </div>
+      <div className="flex-1 space-y-3 px-3 pt-2">
+        <div className="flex flex-col items-center rounded-2xl bg-white px-3 py-4 shadow-sm">
+          <span className="grid h-12 w-12 place-items-center rounded-full bg-[#dcfce7] text-[16px] font-bold text-[#166534]">
+            R
+          </span>
+          <p className="mt-2 text-[13px] font-semibold text-[#1c1b1f]">
+            Ravi Kumar (Milkman)
+          </p>
+          <p className="mt-0.5 flex items-center gap-1 text-[9.5px] font-medium text-[#166534]">
+            <BadgeCheck className="h-3 w-3" aria-hidden="true" />
+            PhonePe verified · Saved contact
+          </p>
+          <p className="mt-3 flex items-baseline gap-0.5 text-[34px] font-bold leading-none text-[#1c1b1f]">
+            <IndianRupee className="h-5 w-5" aria-hidden="true" />
+            500
+          </p>
+          <p className="mt-1.5 rounded-full bg-[#f5f3ff] px-2.5 py-0.5 text-[9.5px] text-[#5f259f]">
+            Milk · December
+          </p>
+        </div>
+
+        <div className="flex items-start gap-2 rounded-2xl border border-[#ddd6fe] bg-[#ede9fe] px-3 py-2.5">
+          <ShieldCheck
+            className="mt-0.5 h-4 w-4 shrink-0 text-[#5f259f]"
+            aria-hidden="true"
+          />
+          <div>
+            <p className="text-[10.5px] font-semibold text-[#4c1d95]">
+              Check the name and amount
+            </p>
+            <p className="mt-0.5 text-[9px] leading-relaxed text-[#5b21b6]">
+              You are sending ₹500 to Ravi Kumar (Milkman). This cannot be
+              undone.
+            </p>
+          </div>
+        </div>
+
+        {completed ? (
+          <div className="flex items-center justify-center gap-2 rounded-2xl bg-[#16a34a] px-4 py-3 text-[13px] font-semibold text-white shadow-sm">
+            <Check className="h-4 w-4" strokeWidth={3} aria-hidden="true" />
+            Paid ₹500 to Ravi Kumar
+          </div>
+        ) : (
+          <TapTarget
+            label="Pay ₹500"
+            onTap={onTap}
+            highlight={highlight}
+            disabled={disabled}
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#5f259f] px-4 py-3 text-[13px] font-semibold text-white shadow-sm"
+          >
+            <IndianRupee className="h-4 w-4" aria-hidden="true" />
+            Pay ₹500
+          </TapTarget>
+        )}
+
+        <TapTarget
+          label="Change"
+          onTap={onTap}
+          highlight={highlight}
+          disabled={disabled}
+          className="mx-auto block rounded-full px-3 py-1 text-center text-[10.5px] font-medium text-[#5f259f]"
+        >
+          Change payee or amount
+        </TapTarget>
+      </div>
+    </div>
+  );
+}
+
 export default function AndroidSettings({
   screen,
   onTap,
@@ -975,6 +1459,11 @@ export default function AndroidSettings({
       {screen === "wifi" && <WifiScreen {...ctx} />}
       {screen === "photos" && <PhotosScreen {...ctx} />}
       {screen === "photo_detail" && <PhotoDetailScreen {...ctx} />}
+      {screen === "whatsapp" && <WhatsAppScreen {...ctx} />}
+      {screen === "whatsapp_chat" && <WhatsAppChatScreen {...ctx} />}
+      {screen === "phonepe" && <PhonePeScreen {...ctx} />}
+      {screen === "phonepe_send" && <PhonePeSendScreen {...ctx} />}
+      {screen === "phonepe_confirm" && <PhonePeConfirmScreen {...ctx} />}
     </div>
   );
 }

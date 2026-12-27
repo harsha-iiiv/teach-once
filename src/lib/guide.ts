@@ -7,7 +7,12 @@ export type AndroidScreen =
   | "done"
   | "wifi"
   | "photos"
-  | "photo_detail";
+  | "photo_detail"
+  | "whatsapp"
+  | "whatsapp_chat"
+  | "phonepe"
+  | "phonepe_send"
+  | "phonepe_confirm";
 
 export const ANDROID_SCREEN_ORDER: AndroidScreen[] = [
   "home",
@@ -19,6 +24,11 @@ export const ANDROID_SCREEN_ORDER: AndroidScreen[] = [
   "wifi",
   "photos",
   "photo_detail",
+  "whatsapp",
+  "whatsapp_chat",
+  "phonepe",
+  "phonepe_send",
+  "phonepe_confirm",
 ];
 
 /**
@@ -44,6 +54,7 @@ export const ANDROID_SCREEN_LABELS: Record<AndroidScreen, string[]> = {
     "Music",
     "Weather",
     "Wallet",
+    "PhonePe",
     "Phone",
     "Messages",
     "Chrome",
@@ -76,6 +87,16 @@ export const ANDROID_SCREEN_LABELS: Record<AndroidScreen, string[]> = {
     "Photo 9",
   ],
   photo_detail: ["Share", "Favorite", "Edit", "Delete"],
+  whatsapp: [
+    "Reddy Family Group",
+    "Aarav & Ananya",
+    "Ravi Kumar (Milkman)",
+    "Reddy Society Group",
+  ],
+  whatsapp_chat: ["Video call", "Voice call"],
+  phonepe: ["Send money", "Mobile recharge", "Electricity bill", "UPI ID"],
+  phonepe_send: ["Ravi Kumar (Milkman)", "Suresh", "Lakshmi", "Aarav"],
+  phonepe_confirm: ["Pay ₹500", "Change"],
 };
 
 const SCREEN_ALIASES: Record<string, AndroidScreen> = {
@@ -89,6 +110,11 @@ const SCREEN_ALIASES: Record<string, AndroidScreen> = {
   wifi: "wifi",
   photos: "photos",
   photo_detail: "photo_detail",
+  whatsapp: "whatsapp",
+  whatsapp_chat: "whatsapp_chat",
+  phonepe: "phonepe",
+  phonepe_send: "phonepe_send",
+  phonepe_confirm: "phonepe_confirm",
 };
 
 export function normalizeLabel(label: string): string {
