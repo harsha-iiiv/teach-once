@@ -1108,7 +1108,6 @@ function WhatsAppChatScreen({
         >
           <Phone className="h-4 w-4 text-white" aria-hidden="true" />
         </TapTarget>
-        <MoreVertical className="h-4 w-4 shrink-0 text-white" aria-hidden="true" />
       </div>
 
       {completed && (
