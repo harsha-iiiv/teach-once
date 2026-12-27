@@ -38,6 +38,8 @@ import {
   getSimScreen,
   simEntryFor,
   type SimAction,
+  type SimChatMessage,
+  type SimImageState,
   type SimInput,
 } from "../lib/simulator";
 import {
@@ -89,6 +91,8 @@ export default function Capture({ onDone, onCancel }: Props) {
   const members = useQuery(api.members.list, {});
   const generateGuide = useAction(api.procedures.generateGuide);
   const transcribe = useAction(api.integrations.transcribe);
+  const simChatAction = useAction(api.simulator.chat);
+  const simImageAction = useAction(api.simulator.generateImage);
 
   const kid = members?.find((m) => m.role === "kid");
   const parent = members?.find((m) => m.role === "parent");
@@ -108,6 +112,10 @@ export default function Capture({ onDone, onCancel }: Props) {
   const [simQuery, setSimQuery] = useState("");
   const [simFlags, setSimFlags] = useState<Record<string, boolean>>({});
   const [simReturn, setSimReturn] = useState<IPhoneScreen>("home");
+  const [simChat, setSimChat] = useState<SimChatMessage[]>([]);
+  const [simTyping, setSimTyping] = useState(false);
+  const [simImage, setSimImage] = useState<SimImageState>({ status: "idle" });
+  const simRequestRef = useRef(0);
   const [steps, setSteps] = useState<CapturedStep[]>([]);
   const [elapsed, setElapsed] = useState(0);
   const [nudge, setNudge] = useState<string | null>(null);
@@ -237,12 +245,16 @@ export default function Capture({ onDone, onCancel }: Props) {
   };
 
   const resetSim = () => {
+    simRequestRef.current += 1;
     setSimScreenId(null);
     setSimStack([]);
     setSimInput("");
     setSimQuery("");
     setSimFlags({});
     setSimReturn("home");
+    setSimChat([]);
+    setSimTyping(false);
+    setSimImage({ status: "idle" });
   };
 
   const startRecording = () => {
@@ -280,12 +292,16 @@ export default function Capture({ onDone, onCancel }: Props) {
       setAppName(label);
       const entry = simEntryFor(screen, label);
       if (entry) {
+        simRequestRef.current += 1;
         setSimScreenId(entry);
         setSimStack([]);
         setSimInput("");
         setSimQuery("");
         setSimFlags({});
         setSimReturn(screen);
+        setSimChat([]);
+        setSimTyping(false);
+        setSimImage({ status: "idle" });
       }
     }
     if (phase === "recording") {
@@ -326,6 +342,55 @@ export default function Capture({ onDone, onCancel }: Props) {
     setSimQuery("");
   };
 
+  const runSimChat = async (text: string, label: string, note: string) => {
+    const message = text.trim();
+    if (!message) return;
+    recordSimStep(label, note);
+    const history = simChat.map((item) => ({
+      role: item.from === "user" ? "user" : "assistant",
+      content: item.text,
+    }));
+    setSimChat((prev) => [...prev, { from: "user", text: message }]);
+    setSimTyping(true);
+    const requestId = ++simRequestRef.current;
+    try {
+      const result = await simChatAction({ message, history });
+      if (simRequestRef.current !== requestId) return;
+      setSimChat((prev) => [...prev, { from: "app", text: result.reply }]);
+    } catch {
+      if (simRequestRef.current !== requestId) return;
+      setSimChat((prev) => [
+        ...prev,
+        {
+          from: "app",
+          text: "Sorry, I could not answer just now. Please try again.",
+        },
+      ]);
+    } finally {
+      if (simRequestRef.current === requestId) setSimTyping(false);
+    }
+  };
+
+  const runSimImage = async (promptText: string, label: string, note: string) => {
+    const prompt = promptText.trim() || "A golden retriever in the rain, watercolor";
+    recordSimStep(label, note);
+    simNavigate("chatgpt_result");
+    setSimImage({ status: "loading", prompt });
+    const requestId = ++simRequestRef.current;
+    try {
+      const result = await simImageAction({ prompt });
+      if (simRequestRef.current !== requestId) return;
+      setSimImage({
+        status: result.url ? "done" : "error",
+        url: result.url ?? undefined,
+        prompt,
+      });
+    } catch {
+      if (simRequestRef.current !== requestId) return;
+      setSimImage({ status: "error", prompt });
+    }
+  };
+
   const handleSimAction = (action: SimAction) => {
     if (busy) return;
     if (action.toggleFlag) {
@@ -335,6 +400,22 @@ export default function Capture({ onDone, onCancel }: Props) {
     if (action.setFlag) {
       const flag = action.setFlag;
       setSimFlags((flags) => ({ ...flags, [flag]: true }));
+    }
+    if (action.aiChat) {
+      void runSimChat(
+        action.aiChat,
+        action.label,
+        action.note ?? `Tap ${action.label}`,
+      );
+      return;
+    }
+    if (action.aiImage) {
+      void runSimImage(
+        action.aiImage,
+        action.label,
+        action.note ?? `Tap ${action.label}`,
+      );
+      return;
     }
     recordSimStep(action.label, action.note ?? `Tap ${action.label}`);
     if (action.next) simNavigate(action.next);
@@ -349,6 +430,16 @@ export default function Capture({ onDone, onCancel }: Props) {
     if (input.setFlag) {
       const flag = input.setFlag;
       setSimFlags((flags) => ({ ...flags, [flag]: true }));
+    }
+    if (input.ai === "chat") {
+      if (!text) return;
+      void runSimChat(text, input.submitLabel, note);
+      setSimInput("");
+      return;
+    }
+    if (input.ai === "image") {
+      void runSimImage(text, input.submitLabel, note);
+      return;
     }
     recordSimStep(input.submitLabel, note);
     simNavigate(input.next);
@@ -614,6 +705,9 @@ export default function Capture({ onDone, onCancel }: Props) {
                     ? getSimScreen(simScreenId, {
                         query: simQuery,
                         appName,
+                        chat: simChat,
+                        image: simImage,
+                        typing: simTyping,
                       })
                     : undefined
                 }

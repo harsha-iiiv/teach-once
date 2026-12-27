@@ -63,7 +63,24 @@ describe("live simulator", () => {
         (el) =>
           el.type === "input" &&
           el.submitLabel === "Generate" &&
-          el.next === "chatgpt_result",
+          el.next === "chatgpt_result" &&
+          el.ai === "image",
+      ),
+    ).toBe(true);
+    expect(
+      chatgpt?.elements.some(
+        (el) =>
+          el.type === "input" &&
+          el.submitLabel === "Send" &&
+          el.ai === "chat",
+      ),
+    ).toBe(true);
+    expect(
+      chatgpt?.elements.some(
+        (el) =>
+          el.type === "action" &&
+          el.label === "Write a poem" &&
+          Boolean(el.aiChat),
       ),
     ).toBe(true);
     const consent = getSimScreen("google_consent");
@@ -74,6 +91,46 @@ describe("live simulator", () => {
           el.label === "Continue" &&
           el.next === "chatgpt" &&
           el.setFlag === "signed_in",
+      ),
+    ).toBe(true);
+  });
+
+  it("renders live chat history, typing state and generated images", () => {
+    const chat = getSimScreen("chatgpt", {
+      chat: [
+        { from: "app", text: "Hi Amma! What would you like to do today?" },
+        { from: "user", text: "Write a poem" },
+        { from: "app", text: "Soft rain taps the window." },
+      ],
+      typing: true,
+    });
+    const bubbles = chat?.elements.filter((el) => el.type === "bubble") ?? [];
+    expect(bubbles).toHaveLength(4);
+    expect(bubbles[1]).toMatchObject({ from: "user", text: "Write a poem" });
+    expect(bubbles[3]).toMatchObject({ from: "app", text: "…" });
+
+    const loading = getSimScreen("chatgpt_result", {
+      image: { status: "loading", prompt: "a cat in space" },
+    });
+    expect(
+      loading?.elements.some(
+        (el) => el.type === "image" && el.loading && el.caption === "a cat in space",
+      ),
+    ).toBe(true);
+
+    const done = getSimScreen("chatgpt_result", {
+      image: {
+        status: "done",
+        url: "https://example.test/cat.png",
+        prompt: "a cat in space",
+      },
+    });
+    expect(
+      done?.elements.some(
+        (el) =>
+          el.type === "image" &&
+          el.url === "https://example.test/cat.png" &&
+          !el.loading,
       ),
     ).toBe(true);
   });

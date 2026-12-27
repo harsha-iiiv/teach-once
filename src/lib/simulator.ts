@@ -13,6 +13,8 @@ export type SimAction = {
   toggle?: boolean;
   toggleFlag?: string;
   kind?: "row" | "button" | "chip" | "primary";
+  aiChat?: string;
+  aiImage?: string;
 };
 
 export type SimInput = {
@@ -21,13 +23,22 @@ export type SimInput = {
   next: string;
   notePrefix: string;
   setFlag?: string;
+  ai?: "chat" | "image";
+};
+
+export type SimChatMessage = { from: "app" | "user"; text: string };
+
+export type SimImageState = {
+  status: "idle" | "loading" | "done" | "error";
+  url?: string;
+  prompt?: string;
 };
 
 export type SimElement =
   | ({ type: "action" } & SimAction)
   | ({ type: "input" } & SimInput)
   | { type: "bubble"; text: string; from: "app" | "user" }
-  | { type: "image"; emoji: string; caption: string }
+  | { type: "image"; emoji: string; caption: string; url?: string; loading?: boolean }
   | { type: "note"; text: string };
 
 export type SimScreen = {
@@ -140,55 +151,6 @@ export const SIM_SCREENS: Record<string, SimScreen> = {
       },
     ],
   },
-  chatgpt: {
-    id: "chatgpt",
-    app: "ChatGPT",
-    title: "ChatGPT",
-    elements: [
-      {
-        type: "bubble",
-        from: "app",
-        text: "Hi Amma! What would you like to do today?",
-      },
-      {
-        type: "action",
-        kind: "chip",
-        label: "Generate an image",
-        next: "chatgpt_prompt",
-        note: "Tap Generate an image",
-      },
-      {
-        type: "action",
-        kind: "chip",
-        label: "Write a poem",
-        next: "chatgpt_reply",
-        note: "Tap Write a poem",
-      },
-      {
-        type: "action",
-        kind: "chip",
-        label: "Explain a photo",
-        next: "chatgpt_reply",
-        note: "Tap Explain a photo",
-      },
-      {
-        type: "action",
-        label: "Sign in with Google",
-        emoji: "🔐",
-        hideIf: "signed_in",
-        next: "google_signin",
-        note: "Tap Sign in with Google",
-      },
-      {
-        type: "action",
-        label: "Account: Amma",
-        emoji: "✅",
-        sub: "Signed in with Google",
-        showIf: "signed_in",
-        note: "Tap Account",
-      },
-    ],
-  },
   chatgpt_prompt: {
     id: "chatgpt_prompt",
     app: "ChatGPT",
@@ -205,63 +167,15 @@ export const SIM_SCREENS: Record<string, SimScreen> = {
         submitLabel: "Generate",
         next: "chatgpt_result",
         notePrefix: "Type",
+        ai: "image",
       },
       {
         type: "action",
         kind: "chip",
         label: "A golden retriever in the rain",
+        aiImage: "A golden retriever in the rain, watercolor",
         next: "chatgpt_result",
         note: "Tap a prompt suggestion",
-      },
-    ],
-  },
-  chatgpt_result: {
-    id: "chatgpt_result",
-    app: "ChatGPT",
-    title: "Your image",
-    elements: [
-      {
-        type: "image",
-        emoji: "🐕☔",
-        caption: "A golden retriever in the rain, watercolor",
-      },
-      {
-        type: "action",
-        kind: "chip",
-        label: "Generate another",
-        next: "chatgpt_prompt",
-        note: "Tap Generate another",
-      },
-      {
-        type: "action",
-        label: "Share",
-        emoji: "📤",
-        note: "Tap Share",
-      },
-      {
-        type: "action",
-        label: "Save to Photos",
-        emoji: "🖼️",
-        note: "Tap Save to Photos",
-      },
-    ],
-  },
-  chatgpt_reply: {
-    id: "chatgpt_reply",
-    app: "ChatGPT",
-    title: "ChatGPT",
-    elements: [
-      {
-        type: "bubble",
-        from: "app",
-        text: "Here is a short poem about the rain: soft drops on the window, tea warming your hands…",
-      },
-      {
-        type: "action",
-        kind: "chip",
-        label: "Generate an image",
-        next: "chatgpt_prompt",
-        note: "Tap Generate an image",
       },
     ],
   },
@@ -665,10 +579,137 @@ export function simEntryFor(
   return null;
 }
 
+export type SimScreenOptions = {
+  query?: string;
+  appName?: string;
+  chat?: SimChatMessage[];
+  image?: SimImageState;
+  typing?: boolean;
+};
+
 export function getSimScreen(
   id: string,
-  options: { query?: string; appName?: string } = {},
+  options: SimScreenOptions = {},
 ): SimScreen | undefined {
+  if (id === "chatgpt") {
+    const chat = options.chat ?? [];
+    const bubbles: SimElement[] =
+      chat.length > 0
+        ? chat.map((message) => ({
+            type: "bubble",
+            from: message.from,
+            text: message.text,
+          }))
+        : [
+            {
+              type: "bubble",
+              from: "app",
+              text: "Hi Amma! What would you like to do today?",
+            },
+          ];
+    if (options.typing) {
+      bubbles.push({ type: "bubble", from: "app", text: "…" });
+    }
+    return {
+      id,
+      app: "ChatGPT",
+      title: "ChatGPT",
+      elements: [
+        ...bubbles,
+        {
+          type: "action",
+          kind: "chip",
+          label: "Generate an image",
+          next: "chatgpt_prompt",
+          note: "Tap Generate an image",
+        },
+        {
+          type: "action",
+          kind: "chip",
+          label: "Write a poem",
+          aiChat: "Write a short, gentle poem about rain.",
+          note: "Tap Write a poem",
+        },
+        {
+          type: "action",
+          kind: "chip",
+          label: "Explain a photo",
+          aiChat:
+            "Explain what a photo of a sunset over a lake shows, in two simple sentences.",
+          note: "Tap Explain a photo",
+        },
+        {
+          type: "action",
+          label: "Sign in with Google",
+          emoji: "🔐",
+          hideIf: "signed_in",
+          next: "google_signin",
+          note: "Tap Sign in with Google",
+        },
+        {
+          type: "action",
+          label: "Account: Amma",
+          emoji: "✅",
+          sub: "Signed in with Google",
+          showIf: "signed_in",
+          note: "Tap Account",
+        },
+        {
+          type: "input",
+          placeholder: "Message ChatGPT…",
+          submitLabel: "Send",
+          next: "chatgpt",
+          notePrefix: "Type",
+          ai: "chat",
+        },
+      ],
+    };
+  }
+  if (id === "chatgpt_result") {
+    const image = options.image;
+    const prompt =
+      image?.prompt?.trim() || "A golden retriever in the rain, watercolor";
+    const loading = image?.status === "loading";
+    const url = image?.status === "done" ? image.url : undefined;
+    return {
+      id,
+      app: "ChatGPT",
+      title: "Your image",
+      elements: [
+        {
+          type: "image",
+          emoji: "🐕☔",
+          caption: prompt,
+          url,
+          loading,
+        },
+        ...(loading
+          ? ([
+              { type: "note", text: "Creating your image…" },
+            ] as SimElement[])
+          : []),
+        {
+          type: "action",
+          kind: "chip",
+          label: "Generate another",
+          next: "chatgpt_prompt",
+          note: "Tap Generate another",
+        },
+        {
+          type: "action",
+          label: "Share",
+          emoji: "📤",
+          note: "Tap Share",
+        },
+        {
+          type: "action",
+          label: "Save to Photos",
+          emoji: "🖼️",
+          note: "Tap Save to Photos",
+        },
+      ],
+    };
+  }
   if (id === "app_store_results") {
     const query = (options.query ?? "").trim();
     const lower = query.toLowerCase();

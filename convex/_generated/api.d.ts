@@ -17,6 +17,7 @@ import type * as procedureLogic from "../procedureLogic.js";
 import type * as procedures from "../procedures.js";
 import type * as seed from "../seed.js";
 import type * as sessions from "../sessions.js";
+import type * as simulator from "../simulator.js";
 import type * as workos from "../workos.js";
 
 import type {
@@ -35,6 +36,7 @@ declare const fullApi: ApiFromModules<{
   procedures: typeof procedures;
   seed: typeof seed;
   sessions: typeof sessions;
+  simulator: typeof simulator;
   workos: typeof workos;
 }>;
 

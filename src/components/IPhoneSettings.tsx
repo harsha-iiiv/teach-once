@@ -737,11 +737,29 @@ function SimAppScreen({
       blocks.push(
         <div
           key={`image-${blocks.length}`}
-          className="flex flex-col items-center rounded-[14px] bg-white px-4 py-5 text-center shadow-sm"
+          className="flex flex-col items-center rounded-[14px] bg-white px-3 py-4 text-center shadow-sm"
         >
-          <span className="text-[52px] leading-none" aria-hidden="true">
-            {el.emoji}
-          </span>
+          {el.url ? (
+            <img
+              src={el.url}
+              alt={el.caption}
+              className="aspect-square w-full rounded-[10px] object-cover"
+            />
+          ) : el.loading ? (
+            <div className="flex aspect-square w-full flex-col items-center justify-center gap-2 rounded-[10px] bg-[#F2F2F7]">
+              <Loader2
+                className="h-6 w-6 animate-spin text-[#007AFF]"
+                aria-hidden="true"
+              />
+              <span className="text-[11px] text-[#8E8E93]">
+                Creating your image…
+              </span>
+            </div>
+          ) : (
+            <span className="text-[52px] leading-none" aria-hidden="true">
+              {el.emoji}
+            </span>
+          )}
           <p className="mt-2 text-[12px] font-medium text-black">{el.caption}</p>
         </div>,
       );
