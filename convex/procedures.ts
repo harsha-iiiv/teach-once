@@ -1,7 +1,21 @@
 import { action, mutation, query } from "./_generated/server";
-import { api } from "./_generated/api";
+import { makeFunctionReference } from "convex/server";
 import { v } from "convex/values";
+import type { Id } from "./_generated/dataModel";
 import { stepValidator } from "./schema";
+
+const buildProcedureRef = makeFunctionReference<
+  "action",
+  {
+    familyId: Id<"families">;
+    createdBy: Id<"members">;
+    title: string;
+    description: string;
+    transcript: string;
+    capturedSteps: Array<{ label: string; screen: string; note?: string }>;
+  },
+  { procedureId: string }
+>("integrations:buildProcedure");
 
 export const list = query({
   args: { familyId: v.optional(v.id("families")) },
@@ -48,6 +62,28 @@ export const create = mutation({
       createdAt: now,
       updatedAt: now,
     });
+  },
+});
+
+export const remove = mutation({
+  args: { procedureId: v.id("procedures") },
+  handler: async (ctx, args) => {
+    const sessions = await ctx.db
+      .query("sessions")
+      .withIndex("by_procedure", (q) => q.eq("procedureId", args.procedureId))
+      .collect();
+    for (const session of sessions) {
+      const events = await ctx.db
+        .query("sessionEvents")
+        .withIndex("by_session", (q) => q.eq("sessionId", session._id))
+        .collect();
+      for (const event of events) {
+        await ctx.db.delete(event._id);
+      }
+      await ctx.db.delete(session._id);
+    }
+    await ctx.db.delete(args.procedureId);
+    return null;
   },
 });
 
@@ -120,10 +156,7 @@ export const generateGuide = action({
     ),
   },
   handler: async (ctx, args) => {
-    const result: { procedureId: string } = await ctx.runAction(
-      api.integrations.buildProcedure,
-      args,
-    );
+    const result = await ctx.runAction(buildProcedureRef, args);
     return result;
   },
 });

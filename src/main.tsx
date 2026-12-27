@@ -1,8 +1,18 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { ConvexProvider, ConvexReactClient } from "convex/react";
+import * as Sentry from "@sentry/react";
 import App from "./App";
 import "./styles.css";
+
+const sentryDsn = import.meta.env.VITE_SENTRY_DSN as string | undefined;
+if (sentryDsn) {
+  Sentry.init({
+    dsn: sentryDsn,
+    tracesSampleRate: 0.1,
+    environment: import.meta.env.MODE,
+  });
+}
 
 const convexUrl = import.meta.env.VITE_CONVEX_URL as string | undefined;
 

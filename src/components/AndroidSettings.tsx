@@ -1,0 +1,980 @@
+import { useEffect, useState, type ReactNode } from "react";
+import {
+  ArrowDown,
+  Battery,
+  Bluetooth,
+  Calculator,
+  Camera,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Cloud,
+  CloudSun,
+  Download,
+  Folder,
+  Heart,
+  Info,
+  Lock,
+  Mail,
+  MapPin,
+  MessageCircle,
+  MessageSquare,
+  Music,
+  Pencil,
+  Phone,
+  Play,
+  RefreshCw,
+  Search,
+  Settings,
+  Share2,
+  ShieldCheck,
+  Smartphone,
+  Sparkles,
+  Sun,
+  Trash2,
+  Users,
+  Volume2,
+  Wallet,
+  Wifi,
+} from "lucide-react";
+import { labelsMatch, type AndroidScreen } from "../lib/guide";
+
+export type AndroidSettingsProps = {
+  screen: AndroidScreen;
+  onTap: (label: string) => void;
+  highlight?: string;
+  drift?: boolean;
+  disabled?: boolean;
+  completed?: boolean;
+};
+
+type ScreenProps = {
+  onTap: (label: string) => void;
+  highlight?: string;
+  disabled?: boolean;
+  drift?: boolean;
+  completed?: boolean;
+};
+
+type TapTargetProps = {
+  label: string;
+  onTap: (label: string) => void;
+  highlight?: string;
+  disabled?: boolean;
+  className?: string;
+  children: ReactNode;
+};
+
+function TapTarget({
+  label,
+  onTap,
+  highlight,
+  disabled,
+  className = "",
+  children,
+}: TapTargetProps) {
+  const active = Boolean(highlight && labelsMatch(highlight, label));
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      disabled={disabled}
+      data-highlighted={active ? "true" : undefined}
+      onClick={() => onTap(label)}
+      className={`relative text-left transition duration-150 active:scale-[0.97] disabled:cursor-default ${
+        active ? "z-20" : ""
+      } ${className}`}
+    >
+      {children}
+      {active && (
+        <>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-1 rounded-2xl ring-[3px] ring-teal-500 ring-offset-2 ring-offset-white/80"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-1 rounded-2xl pulse-ring"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-3.5 left-1/2 z-30 -translate-x-1/2"
+          >
+            <span className="float-arrow grid h-7 w-7 place-items-center rounded-full bg-teal text-white shadow-lg ring-2 ring-white">
+              <ArrowDown className="h-4 w-4" strokeWidth={2.75} />
+            </span>
+          </span>
+        </>
+      )}
+    </button>
+  );
+}
+
+function PhotosIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true">
+      <path d="M12 2a5 5 0 0 1 5 5v5h-5a5 5 0 0 1 0-10Z" fill="#ea4335" />
+      <path d="M22 12a5 5 0 0 1-5 5h-5v-5a5 5 0 0 1 10 0Z" fill="#fbbc04" />
+      <path d="M12 22a5 5 0 0 1-5-5v-5h5a5 5 0 0 1 0 10Z" fill="#34a853" />
+      <path d="M2 12a5 5 0 0 1 5-5h5v5a5 5 0 0 1-10 0Z" fill="#4285f4" />
+    </svg>
+  );
+}
+
+function ChromeIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" fill="#fff" />
+      <path
+        d="M12 2a10 10 0 0 1 8.66 5H12a5 5 0 0 0-4.33 2.5L4.2 5.2A10 10 0 0 1 12 2Z"
+        fill="#ea4335"
+      />
+      <path
+        d="M20.66 7A10 10 0 0 1 12 22l4.33-7.5A5 5 0 0 0 16.5 9.5L20.66 7Z"
+        fill="#fbbc04"
+      />
+      <path
+        d="M12 22A10 10 0 0 1 4.2 5.2l4.34 7.5A5 5 0 0 0 12 17l-4.33 7.5Z"
+        fill="#34a853"
+      />
+      <circle cx="12" cy="12" r="4.2" fill="#4285f4" />
+      <circle cx="12" cy="12" r="2.4" fill="#fff" />
+    </svg>
+  );
+}
+
+function PlayStoreIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
+      <path d="M6 3.5v17l13-8.5L6 3.5Z" fill="#0f9d58" />
+      <path d="M6 3.5 12.5 10 15.5 8 6 3.5Z" fill="#4285f4" />
+      <path d="M6 20.5 12.5 14l3 2L6 20.5Z" fill="#ea4335" />
+      <path d="M15.5 8 19 12l-3.5 4-3-4 3-4Z" fill="#fbbc04" />
+    </svg>
+  );
+}
+
+type HomeApp = {
+  label: string;
+  bg: string;
+  icon: ReactNode;
+};
+
+const HOME_APPS: HomeApp[] = [
+  { label: "Photos", bg: "bg-white", icon: <PhotosIcon /> },
+  { label: "Clock", bg: "bg-[#1e293b]", icon: <Clock className="h-5 w-5 text-white" /> },
+  {
+    label: "Calendar",
+    bg: "bg-white",
+    icon: (
+      <span className="flex flex-col items-center leading-none">
+        <span className="text-[6.5px] font-bold uppercase tracking-wide text-red-500">
+          Sun
+        </span>
+        <span className="text-[15px] font-bold text-stone-800">27</span>
+      </span>
+    ),
+  },
+  { label: "Calculator", bg: "bg-[#f97316]", icon: <Calculator className="h-5 w-5 text-white" /> },
+  { label: "Settings", bg: "bg-[#8b95a5]", icon: <Settings className="h-5 w-5 text-white" /> },
+  { label: "Play Store", bg: "bg-white", icon: <PlayStoreIcon /> },
+  { label: "WhatsApp", bg: "bg-[#25d366]", icon: <MessageCircle className="h-5 w-5 text-white" /> },
+  { label: "Files", bg: "bg-[#f59e0b]", icon: <Folder className="h-5 w-5 text-white" /> },
+  { label: "Gmail", bg: "bg-white", icon: <Mail className="h-5 w-5 text-[#ea4335]" /> },
+  { label: "Maps", bg: "bg-[#34a853]", icon: <MapPin className="h-5 w-5 text-white" /> },
+  { label: "YouTube", bg: "bg-[#ef4444]", icon: <Play className="h-5 w-5 fill-white text-white" /> },
+  { label: "Drive", bg: "bg-[#fbbc04]", icon: <Cloud className="h-5 w-5 text-white" /> },
+  { label: "Contacts", bg: "bg-[#3b82f6]", icon: <Users className="h-5 w-5 text-white" /> },
+  { label: "Music", bg: "bg-[#ec4899]", icon: <Music className="h-5 w-5 text-white" /> },
+  { label: "Weather", bg: "bg-[#0ea5e9]", icon: <CloudSun className="h-5 w-5 text-white" /> },
+  { label: "Wallet", bg: "bg-[#4f46e5]", icon: <Wallet className="h-5 w-5 text-white" /> },
+];
+
+const DOCK_APPS: HomeApp[] = [
+  { label: "Phone", bg: "bg-[#16a34a]", icon: <Phone className="h-5 w-5 text-white" /> },
+  { label: "Messages", bg: "bg-[#2563eb]", icon: <MessageSquare className="h-5 w-5 text-white" /> },
+  { label: "Chrome", bg: "bg-white", icon: <ChromeIcon /> },
+  { label: "Camera", bg: "bg-[#334155]", icon: <Camera className="h-5 w-5 text-white" /> },
+];
+
+function HomeScreen({ onTap, highlight, disabled }: ScreenProps) {
+  return (
+    <div className="relative flex h-full flex-col overflow-hidden bg-gradient-to-br from-[#e8f1ff] via-[#e9e4ff] to-[#ffe8cc]">
+      <div className="pointer-events-none absolute -left-12 top-28 h-44 w-44 rounded-full bg-white/45 blur-2xl" />
+      <div className="pointer-events-none absolute -right-14 bottom-28 h-48 w-48 rounded-full bg-[#f9a8d4]/30 blur-2xl" />
+      <div className="relative flex-1 px-4 pt-2.5">
+        <div className="mb-3 text-center">
+          <p className="font-display text-[32px] font-semibold leading-none tracking-tight text-stone-900">
+            9:41
+          </p>
+          <p className="mt-1 text-[11px] font-medium text-stone-700">
+            Sunday, 27 December
+          </p>
+          <p className="text-[10px] text-stone-600">Hyderabad · 28° ☀️</p>
+        </div>
+        <div className="grid grid-cols-4 gap-x-1 gap-y-2">
+          {HOME_APPS.map((app) => (
+            <TapTarget
+              key={app.label}
+              label={app.label}
+              onTap={onTap}
+              highlight={highlight}
+              disabled={disabled}
+              className="flex flex-col items-center gap-1 rounded-xl"
+            >
+              <span
+                className={`grid h-11 w-11 place-items-center rounded-[14px] shadow-sm ${app.bg}`}
+              >
+                {app.icon}
+              </span>
+              <span className="max-w-full truncate text-[9px] font-medium text-stone-800 drop-shadow-[0_1px_0_rgba(255,255,255,0.65)]">
+                {app.label}
+              </span>
+            </TapTarget>
+          ))}
+        </div>
+      </div>
+      <div className="relative px-4 pb-4">
+        <div className="mb-2 flex justify-center gap-1.5">
+          <span className="h-1.5 w-1.5 rounded-full bg-stone-800/70" />
+          <span className="h-1.5 w-1.5 rounded-full bg-stone-800/25" />
+        </div>
+        <div className="mb-2 flex items-center gap-2 rounded-full bg-white/80 px-3 py-1.5 text-[10.5px] text-stone-500 shadow-sm backdrop-blur">
+          <Search className="h-3.5 w-3.5" />
+          <span>Search apps</span>
+        </div>
+        <div className="flex items-center justify-around rounded-[22px] bg-white/70 px-2 py-2 shadow-sm backdrop-blur">
+          {DOCK_APPS.map((app) => (
+            <TapTarget
+              key={app.label}
+              label={app.label}
+              onTap={onTap}
+              highlight={highlight}
+              disabled={disabled}
+              className="rounded-[14px]"
+            >
+              <span
+                className={`grid h-11 w-11 place-items-center rounded-[14px] shadow-sm ${app.bg}`}
+              >
+                {app.icon}
+              </span>
+            </TapTarget>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+type SettingsRowData = {
+  label: string;
+  sub: string;
+  icon: ReactNode;
+  tint: string;
+  badge?: string;
+};
+
+function SettingsRow({
+  row,
+  onTap,
+  highlight,
+  disabled,
+  first,
+  last,
+}: {
+  row: SettingsRowData;
+  onTap: (label: string) => void;
+  highlight?: string;
+  disabled?: boolean;
+  first?: boolean;
+  last?: boolean;
+}) {
+  return (
+    <TapTarget
+      label={row.label}
+      onTap={onTap}
+      highlight={highlight}
+      disabled={disabled}
+      className={`flex w-full items-center gap-2.5 px-3 py-2.5 ${
+        first ? "rounded-t-2xl" : ""
+      } ${last ? "rounded-b-2xl" : ""} ${
+        last ? "" : "border-b border-[#ececf0]"
+      }`}
+    >
+      <span
+        className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-white ${row.tint}`}
+      >
+        {row.icon}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-1.5">
+          <span className="truncate text-[12.5px] font-medium text-[#1c1b1f]">
+            {row.label}
+          </span>
+          {row.badge && (
+            <span className="inline-flex items-center gap-0.5 rounded-full bg-teal-soft px-1.5 py-0.5 text-[8.5px] font-bold uppercase tracking-wide text-teal">
+              <Check className="h-2 w-2" strokeWidth={3} />
+              {row.badge}
+            </span>
+          )}
+        </span>
+        <span className="block truncate text-[10px] text-[#7a7a80]">
+          {row.sub}
+        </span>
+      </span>
+      <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#b0b0b6]" />
+    </TapTarget>
+  );
+}
+
+function SettingsScreen({
+  onTap,
+  highlight,
+  disabled,
+  completed,
+}: ScreenProps) {
+  const rows: SettingsRowData[] = [
+    {
+      label: "Wi-Fi",
+      sub: completed ? "Connected" : "ReddyHome",
+      icon: <Wifi className="h-3.5 w-3.5" />,
+      tint: "bg-[#2563eb]",
+      badge: completed ? "Connected" : undefined,
+    },
+    {
+      label: "Bluetooth",
+      sub: "On",
+      icon: <Bluetooth className="h-3.5 w-3.5" />,
+      tint: "bg-[#2563eb]",
+    },
+    {
+      label: "General",
+      sub: "Language, time, reset",
+      icon: <Settings className="h-3.5 w-3.5" />,
+      tint: "bg-[#64748b]",
+    },
+    {
+      label: "Software update",
+      sub: "One UI 7.0",
+      icon: <Download className="h-3.5 w-3.5" />,
+      tint: "bg-[#0ea5e9]",
+    },
+    {
+      label: "Display",
+      sub: "Brightness, dark mode",
+      icon: <Sun className="h-3.5 w-3.5" />,
+      tint: "bg-[#f59e0b]",
+    },
+    {
+      label: "Sound",
+      sub: "Ringtone, volume",
+      icon: <Volume2 className="h-3.5 w-3.5" />,
+      tint: "bg-[#8b5cf6]",
+    },
+    {
+      label: "Battery",
+      sub: "86% · 1 day left",
+      icon: <Battery className="h-3.5 w-3.5" />,
+      tint: "bg-[#16a34a]",
+    },
+    {
+      label: "About phone",
+      sub: "Galaxy S24",
+      icon: <Info className="h-3.5 w-3.5" />,
+      tint: "bg-[#64748b]",
+    },
+  ];
+
+  const groups = [rows.slice(0, 2), rows.slice(2, 4), rows.slice(4, 6), rows.slice(6, 8)];
+
+  return (
+    <div className="flex h-full flex-col bg-[#f4f4f6]">
+      <div className="px-4 pb-2 pt-2.5">
+        <h1 className="text-[22px] font-bold tracking-tight text-[#1c1b1f]">
+          Settings
+        </h1>
+        <div className="mt-2 flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[10.5px] text-[#7a7a80] shadow-sm">
+          <Search className="h-3.5 w-3.5" />
+          <span>Search settings</span>
+        </div>
+      </div>
+      <div className="flex-1 space-y-2 overflow-hidden px-3 pb-2">
+        {groups.map((group, groupIndex) => (
+          <div key={groupIndex} className="rounded-2xl bg-white shadow-sm">
+            {group.map((row, rowIndex) => (
+              <SettingsRow
+                key={row.label}
+                row={row}
+                onTap={onTap}
+                highlight={highlight}
+                disabled={disabled}
+                first={rowIndex === 0}
+                last={rowIndex === group.length - 1}
+              />
+            ))}
+          </div>
+        ))}
+        <p className="pt-0.5 text-center text-[9px] text-[#9a9aa0]">
+          One UI 7.0 · Android 15
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function ScreenHeader({ title }: { title: string }) {
+  return (
+    <div className="flex items-center gap-1.5 px-3 pb-2 pt-2.5">
+      <ChevronLeft className="h-5 w-5 text-[#1c1b1f]" aria-hidden="true" />
+      <h1 className="text-[19px] font-bold tracking-tight text-[#1c1b1f]">
+        {title}
+      </h1>
+    </div>
+  );
+}
+
+function SoftwareUpdateScreen({
+  onTap,
+  highlight,
+  disabled,
+  drift,
+}: ScreenProps) {
+  return (
+    <div className="flex h-full flex-col bg-[#f4f4f6]">
+      <ScreenHeader title="Software update" />
+      <div className="flex-1 space-y-2.5 px-3 pb-3">
+        <TapTarget
+          label="System update"
+          onTap={onTap}
+          highlight={highlight}
+          disabled={disabled}
+          className={`block w-full rounded-2xl bg-white p-3.5 shadow-sm ${
+            drift ? "ring-1 ring-amber-300" : ""
+          }`}
+        >
+          <div className="flex items-start gap-3">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#0ea5e9] to-[#2563eb] text-white shadow-sm">
+              <RefreshCw className="h-5 w-5" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[14px] font-semibold text-[#1c1b1f]">
+                  System update
+                </span>
+                <span
+                  className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[8.5px] font-bold uppercase tracking-wide ${
+                    drift
+                      ? "bg-amber-100 text-amber-700"
+                      : "bg-[#f1f1f5] text-[#7a7a80]"
+                  }`}
+                >
+                  <Sparkles className="h-2.5 w-2.5" />
+                  Updated
+                </span>
+              </div>
+              <p className="mt-0.5 text-[10.5px] text-[#7a7a80]">
+                One UI 7.0 · 412 MB · Security patch
+              </p>
+              <p className="mt-1.5 text-[10.5px] font-medium text-[#0b63ce]">
+                Tap to view details
+              </p>
+            </div>
+            <ChevronRight className="mt-1 h-4 w-4 shrink-0 text-[#b0b0b6]" />
+          </div>
+        </TapTarget>
+
+        <div className="rounded-2xl bg-white shadow-sm">
+          <TapTarget
+            label="Update history"
+            onTap={onTap}
+            highlight={highlight}
+            disabled={disabled}
+            className="flex w-full items-center gap-2.5 rounded-t-2xl border-b border-[#ececf0] px-3 py-2.5"
+          >
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#64748b] text-white">
+              <Clock className="h-3.5 w-3.5" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[12.5px] font-medium text-[#1c1b1f]">
+                Update history
+              </span>
+              <span className="block text-[10px] text-[#7a7a80]">
+                Last checked: yesterday
+              </span>
+            </span>
+            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#b0b0b6]" />
+          </TapTarget>
+          <TapTarget
+            label="Auto download over Wi-Fi"
+            onTap={onTap}
+            highlight={highlight}
+            disabled={disabled}
+            className="flex w-full items-center gap-2.5 rounded-b-2xl px-3 py-2.5"
+          >
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#0ea5e9] text-white">
+              <Wifi className="h-3.5 w-3.5" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[12.5px] font-medium text-[#1c1b1f]">
+                Auto download over Wi-Fi
+              </span>
+              <span className="block text-[10px] text-[#7a7a80]">On</span>
+            </span>
+            <span className="flex h-4 w-7 items-center rounded-full bg-[#0b63ce] p-0.5">
+              <span className="ml-auto h-3 w-3 rounded-full bg-white shadow-sm" />
+            </span>
+          </TapTarget>
+        </div>
+
+        <div className="flex items-start gap-2 rounded-2xl bg-white/70 p-3 text-[10px] leading-relaxed text-[#6b6b70]">
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0b63ce]" />
+          <span>
+            Your phone will restart after installing. Keep it charged and
+            connected to Wi-Fi.
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SystemUpdateScreen({ onTap, highlight, disabled }: ScreenProps) {
+  return (
+    <div className="flex h-full flex-col bg-[#f4f4f6]">
+      <ScreenHeader title="System update" />
+      <div className="flex flex-1 flex-col px-3 pb-4">
+        <div className="rounded-2xl bg-white p-4 shadow-sm">
+          <div className="flex items-center gap-3">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#0ea5e9] to-[#2563eb] text-white shadow-sm">
+              <Smartphone className="h-6 w-6" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[14px] font-semibold text-[#1c1b1f]">
+                New update available
+              </p>
+              <p className="text-[10.5px] text-[#7a7a80]">
+                One UI 7.0 · 412 MB
+              </p>
+            </div>
+          </div>
+          <div className="mt-3 space-y-1.5 rounded-xl bg-[#f7f7fa] p-2.5 text-[10.5px] text-[#4b4b52]">
+            <p className="flex items-start gap-1.5">
+              <Check className="mt-0.5 h-3 w-3 shrink-0 text-[#16a34a]" />
+              Faster app launch and smoother scrolling
+            </p>
+            <p className="flex items-start gap-1.5">
+              <Check className="mt-0.5 h-3 w-3 shrink-0 text-[#16a34a]" />
+              New lock screen widgets
+            </p>
+            <p className="flex items-start gap-1.5">
+              <Check className="mt-0.5 h-3 w-3 shrink-0 text-[#16a34a]" />
+              December 2026 security patch
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-auto space-y-2 pt-4">
+          <TapTarget
+            label="Download and install"
+            onTap={onTap}
+            highlight={highlight}
+            disabled={disabled}
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#0b63ce] px-4 py-3 text-[13px] font-semibold text-white shadow-sm"
+          >
+            <Download className="h-4 w-4" />
+            Download and install
+          </TapTarget>
+          <TapTarget
+            label="Update later"
+            onTap={onTap}
+            highlight={highlight}
+            disabled={disabled}
+            className="block w-full rounded-2xl bg-white px-4 py-2.5 text-center text-[12px] font-medium text-[#0b63ce] shadow-sm"
+          >
+            Update later
+          </TapTarget>
+          <p className="px-2 pt-1 text-center text-[9px] leading-relaxed text-[#8a8a90]">
+            Keep your phone charged and connected to Wi-Fi. It will restart
+            when the update finishes.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DownloadingScreen() {
+  const [progress, setProgress] = useState(4);
+
+  useEffect(() => {
+    setProgress(4);
+    const id = window.setInterval(() => {
+      setProgress((current) => {
+        if (current >= 100) return 100;
+        const bump =
+          current < 60
+            ? 4 + Math.round(Math.random() * 5)
+            : current < 90
+              ? 2 + Math.round(Math.random() * 3)
+              : 1;
+        return Math.min(100, current + bump);
+      });
+    }, 85);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const installing = progress >= 100;
+  const radius = 46;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference * (1 - progress / 100);
+
+  return (
+    <div className="flex h-full flex-col items-center justify-center bg-[#f4f4f6] px-6">
+      <div className="relative grid h-36 w-36 place-items-center">
+        <svg viewBox="0 0 120 120" className="h-36 w-36 -rotate-90">
+          <circle
+            cx="60"
+            cy="60"
+            r={radius}
+            fill="none"
+            stroke="#e4e4ea"
+            strokeWidth="9"
+          />
+          <circle
+            cx="60"
+            cy="60"
+            r={radius}
+            fill="none"
+            stroke="#0b63ce"
+            strokeWidth="9"
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            strokeDashoffset={offset}
+            style={{ transition: "stroke-dashoffset 120ms linear" }}
+          />
+        </svg>
+        <div className="absolute inset-0 grid place-items-center">
+          <div className="text-center">
+            <p className="text-[26px] font-bold tabular-nums text-[#1c1b1f]">
+              {progress}%
+            </p>
+            <p className="text-[9px] font-medium uppercase tracking-wide text-[#7a7a80]">
+              {installing ? "Installing" : "Downloading"}
+            </p>
+          </div>
+        </div>
+      </div>
+      <p className="mt-5 text-[14px] font-semibold text-[#1c1b1f]">
+        {installing ? "Installing update…" : "Downloading update…"}
+      </p>
+      <p className="mt-1 text-center text-[10.5px] text-[#7a7a80]">
+        One UI 7.0 · 412 MB
+      </p>
+      <p className="mt-4 rounded-full bg-white px-3 py-1 text-[9.5px] text-[#7a7a80] shadow-sm">
+        Keep your phone on · Do not turn off
+      </p>
+    </div>
+  );
+}
+
+function DoneScreen({ onTap, highlight, disabled }: ScreenProps) {
+  return (
+    <div className="flex h-full flex-col items-center justify-center bg-[#f4f4f6] px-6 text-center">
+      <span className="grid h-20 w-20 place-items-center rounded-full bg-[#dcfce7] text-[#16a34a]">
+        <Check className="h-10 w-10" strokeWidth={3} />
+      </span>
+      <h1 className="mt-4 text-[19px] font-bold tracking-tight text-[#1c1b1f]">
+        Your phone is up to date
+      </h1>
+      <p className="mt-1.5 text-[11px] leading-relaxed text-[#7a7a80]">
+        One UI 7.0 is installed.
+        <br />
+        Security patch: December 2026
+      </p>
+      <div className="mt-5 w-full rounded-2xl bg-white p-3 text-left shadow-sm">
+        <div className="flex items-center gap-2 text-[10.5px] text-[#4b4b52]">
+          <ShieldCheck className="h-4 w-4 shrink-0 text-[#16a34a]" />
+          <span>Your phone is protected with the latest security patch.</span>
+        </div>
+      </div>
+      <TapTarget
+        label="Done"
+        onTap={onTap}
+        highlight={highlight}
+        disabled={disabled}
+        className="mt-5 block w-full rounded-2xl bg-[#0b63ce] px-4 py-3 text-center text-[13px] font-semibold text-white shadow-sm"
+      >
+        Done
+      </TapTarget>
+    </div>
+  );
+}
+
+function WifiScreen({ onTap, highlight, disabled, completed }: ScreenProps) {
+  const networks = [
+    {
+      label: "ReddyHome",
+      sub: completed ? "Connected" : "Saved · Secured",
+      connected: completed,
+      strength: 3,
+    },
+    { label: "ReddyHome_5G", sub: "Secured", connected: false, strength: 3 },
+    { label: "Neighbour_2.4G", sub: "Secured", connected: false, strength: 2 },
+    { label: "CafeGuest", sub: "Open", connected: false, strength: 1 },
+  ];
+
+  return (
+    <div className="flex h-full flex-col bg-[#f4f4f6]">
+      <ScreenHeader title="Wi-Fi" />
+      <div className="flex-1 space-y-2.5 px-3 pb-3">
+        <div className="flex items-center gap-2.5 rounded-2xl bg-white px-3 py-3 shadow-sm">
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-[#2563eb] text-white">
+            <Wifi className="h-4 w-4" />
+          </span>
+          <span className="flex-1">
+            <span className="block text-[12.5px] font-semibold text-[#1c1b1f]">
+              Wi-Fi
+            </span>
+            <span className="block text-[10px] text-[#7a7a80]">
+              {completed ? "Connected to ReddyHome" : "On"}
+            </span>
+          </span>
+          <span className="flex h-5 w-9 items-center rounded-full bg-[#0b63ce] p-0.5">
+            <span className="ml-auto h-4 w-4 rounded-full bg-white shadow-sm" />
+          </span>
+        </div>
+
+        <p className="px-1 pt-1 text-[10px] font-semibold uppercase tracking-wide text-[#8a8a90]">
+          Available networks
+        </p>
+        <div className="rounded-2xl bg-white shadow-sm">
+          {networks.map((network, index) => (
+            <TapTarget
+              key={network.label}
+              label={network.label}
+              onTap={onTap}
+              highlight={highlight}
+              disabled={disabled}
+              className={`flex w-full items-center gap-2.5 px-3 py-2.5 ${
+                index === 0 ? "rounded-t-2xl" : ""
+              } ${index === networks.length - 1 ? "rounded-b-2xl" : ""} ${
+                index === networks.length - 1
+                  ? ""
+                  : "border-b border-[#ececf0]"
+              }`}
+            >
+              <span
+                className={`grid h-7 w-7 shrink-0 place-items-center rounded-full ${
+                  network.connected
+                    ? "bg-teal text-white"
+                    : "bg-[#eef2ff] text-[#2563eb]"
+                }`}
+              >
+                {network.connected ? (
+                  <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                ) : (
+                  <Wifi className="h-3.5 w-3.5" />
+                )}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-1.5">
+                  <span className="truncate text-[12.5px] font-medium text-[#1c1b1f]">
+                    {network.label}
+                  </span>
+                  {network.connected && (
+                    <span className="rounded-full bg-teal-soft px-1.5 py-0.5 text-[8.5px] font-bold uppercase tracking-wide text-teal">
+                      Connected
+                    </span>
+                  )}
+                </span>
+                <span className="block truncate text-[10px] text-[#7a7a80]">
+                  {network.sub}
+                </span>
+              </span>
+              <span className="flex items-end gap-0.5" aria-hidden="true">
+                {[1, 2, 3].map((bar) => (
+                  <span
+                    key={bar}
+                    className={`w-1 rounded-sm ${
+                      bar <= network.strength ? "bg-[#1c1b1f]" : "bg-[#d4d4d8]"
+                    }`}
+                    style={{ height: 3 + bar * 2.5 }}
+                  />
+                ))}
+              </span>
+              {network.sub === "Secured" && (
+                <Lock className="h-3 w-3 shrink-0 text-[#9a9aa0]" />
+              )}
+            </TapTarget>
+          ))}
+        </div>
+        <p className="px-2 text-center text-[9px] leading-relaxed text-[#8a8a90]">
+          Tap a network to connect. Saved networks join automatically.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+const PHOTO_TILES = [
+  { label: "Photo 1", emoji: "🌅", bg: "from-orange-200 via-amber-100 to-sky-200" },
+  { label: "Photo 2", emoji: "🏖️", bg: "from-sky-200 via-cyan-100 to-amber-100" },
+  { label: "Photo 3", emoji: "🌿", bg: "from-emerald-200 via-lime-100 to-teal-100" },
+  { label: "Photo 4", emoji: "🐶", bg: "from-amber-100 via-orange-100 to-rose-100" },
+  { label: "Photo 5", emoji: "🎂", bg: "from-pink-200 via-rose-100 to-amber-100" },
+  { label: "Photo 6", emoji: "🏔️", bg: "from-slate-200 via-sky-100 to-indigo-100" },
+  { label: "Photo 7", emoji: "🌺", bg: "from-rose-200 via-pink-100 to-fuchsia-100" },
+  { label: "Photo 8", emoji: "☕", bg: "from-stone-200 via-amber-100 to-orange-100" },
+  { label: "Photo 9", emoji: "🎉", bg: "from-violet-200 via-indigo-100 to-sky-100" },
+];
+
+function PhotosScreen({ onTap, highlight, disabled }: ScreenProps) {
+  return (
+    <div className="flex h-full flex-col bg-[#f4f4f6]">
+      <ScreenHeader title="Photos" />
+      <div className="flex-1 px-3 pb-3">
+        <p className="mb-2 px-1 text-[10px] font-semibold uppercase tracking-wide text-[#8a8a90]">
+          Today
+        </p>
+        <div className="grid grid-cols-3 gap-1.5">
+          {PHOTO_TILES.map((tile) => (
+            <TapTarget
+              key={tile.label}
+              label={tile.label}
+              onTap={onTap}
+              highlight={highlight}
+              disabled={disabled}
+              className="block rounded-xl"
+            >
+              <span
+                className={`flex aspect-[4/5] w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br text-[28px] shadow-sm ${tile.bg}`}
+              >
+                {tile.emoji}
+              </span>
+            </TapTarget>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PhotoDetailScreen({
+  onTap,
+  highlight,
+  disabled,
+  completed,
+}: ScreenProps) {
+  return (
+    <div className="flex h-full flex-col bg-[#f4f4f6]">
+      <ScreenHeader title="Photo" />
+      <div className="flex flex-1 flex-col px-3 pb-3">
+        <div className="relative flex flex-1 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-orange-200 via-amber-100 to-sky-200 shadow-sm">
+          <span className="text-[84px]" aria-hidden="true">
+            🌅
+          </span>
+          <span className="absolute left-2 top-2 rounded-full bg-black/45 px-2 py-0.5 text-[9px] font-medium text-white backdrop-blur">
+            Sunday, 27 December
+          </span>
+          {completed && (
+            <span className="fade-up absolute bottom-2 left-1/2 inline-flex -translate-x-1/2 items-center gap-1 rounded-full bg-teal px-3 py-1 text-[10px] font-semibold text-white shadow-lg">
+              <Check className="h-3 w-3" strokeWidth={3} />
+              Shared to WhatsApp
+            </span>
+          )}
+        </div>
+        <div className="mt-3 flex items-center justify-around rounded-2xl bg-white px-2 py-2.5 shadow-sm">
+          <TapTarget
+            label="Share"
+            onTap={onTap}
+            highlight={highlight}
+            disabled={disabled}
+            className="flex flex-col items-center gap-1 rounded-xl px-3 py-1"
+          >
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-[#0b63ce] text-white">
+              <Share2 className="h-4 w-4" />
+            </span>
+            <span className="text-[9.5px] font-medium text-[#1c1b1f]">
+              Share
+            </span>
+          </TapTarget>
+          <TapTarget
+            label="Favorite"
+            onTap={onTap}
+            highlight={highlight}
+            disabled={disabled}
+            className="flex flex-col items-center gap-1 rounded-xl px-3 py-1"
+          >
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-[#f1f1f5] text-[#be123c]">
+              <Heart className="h-4 w-4" />
+            </span>
+            <span className="text-[9.5px] font-medium text-[#1c1b1f]">
+              Favorite
+            </span>
+          </TapTarget>
+          <TapTarget
+            label="Edit"
+            onTap={onTap}
+            highlight={highlight}
+            disabled={disabled}
+            className="flex flex-col items-center gap-1 rounded-xl px-3 py-1"
+          >
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-[#f1f1f5] text-[#1c1b1f]">
+              <Pencil className="h-4 w-4" />
+            </span>
+            <span className="text-[9.5px] font-medium text-[#1c1b1f]">Edit</span>
+          </TapTarget>
+          <TapTarget
+            label="Delete"
+            onTap={onTap}
+            highlight={highlight}
+            disabled={disabled}
+            className="flex flex-col items-center gap-1 rounded-xl px-3 py-1"
+          >
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-[#f1f1f5] text-[#be123c]">
+              <Trash2 className="h-4 w-4" />
+            </span>
+            <span className="text-[9.5px] font-medium text-[#1c1b1f]">
+              Delete
+            </span>
+          </TapTarget>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function AndroidSettings({
+  screen,
+  onTap,
+  highlight,
+  drift = false,
+  disabled = false,
+  completed = false,
+}: AndroidSettingsProps) {
+  const ctx: ScreenProps = {
+    onTap,
+    highlight,
+    disabled,
+    drift,
+    completed,
+  };
+
+  return (
+    <div
+      className="relative h-[560px] w-full select-none overflow-hidden bg-[#f4f4f6] font-sans text-[#1c1b1f]"
+      data-screen={screen}
+    >
+      {screen === "home" && <HomeScreen {...ctx} />}
+      {screen === "settings" && <SettingsScreen {...ctx} />}
+      {screen === "software_update" && <SoftwareUpdateScreen {...ctx} />}
+      {screen === "system_update" && <SystemUpdateScreen {...ctx} />}
+      {screen === "downloading" && <DownloadingScreen />}
+      {screen === "done" && <DoneScreen {...ctx} />}
+      {screen === "wifi" && <WifiScreen {...ctx} />}
+      {screen === "photos" && <PhotosScreen {...ctx} />}
+      {screen === "photo_detail" && <PhotoDetailScreen {...ctx} />}
+    </div>
+  );
+}

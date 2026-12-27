@@ -8,12 +8,16 @@
  * @module
  */
 
+import type * as agents from "../agents.js";
+import type * as http from "../http.js";
 import type * as integrations from "../integrations.js";
 import type * as members from "../members.js";
 import type * as notifications from "../notifications.js";
+import type * as procedureLogic from "../procedureLogic.js";
 import type * as procedures from "../procedures.js";
 import type * as seed from "../seed.js";
 import type * as sessions from "../sessions.js";
+import type * as workos from "../workos.js";
 
 import type {
   ApiFromModules,
@@ -22,12 +26,16 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  agents: typeof agents;
+  http: typeof http;
   integrations: typeof integrations;
   members: typeof members;
   notifications: typeof notifications;
+  procedureLogic: typeof procedureLogic;
   procedures: typeof procedures;
   seed: typeof seed;
   sessions: typeof sessions;
+  workos: typeof workos;
 }>;
 
 /**
